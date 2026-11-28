@@ -1,5 +1,6 @@
 """用户指定目标的只读能力与只打开自己新建的作品副本。"""
 from __future__ import annotations
+from .process_runtime import worker_command
 
 import base64
 import json
@@ -15,7 +16,7 @@ PRIVATE = re.compile(r'(^|[\\/._\s-])(?:\.?(?:env|ssh|aws|azure)|credentials?|se
 
 
 def worker(request):
-    result = subprocess.run([sys.executable, '-X', 'utf8', str(Path(__file__).with_name('window_reader.py'))],
+    result = subprocess.run(worker_command('app.window_reader'),
                             input=json.dumps(request, ensure_ascii=False).encode('utf-8'), capture_output=True,
                             timeout=12, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     try:

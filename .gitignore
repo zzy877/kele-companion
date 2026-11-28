@@ -57,6 +57,12 @@ _test_tmp/
 Thumbs.db
 .DS_Store
 
+# Compiled application and installers.
+build/
+dist/
+*.msi
+*.msix
+
 # Optional local profile roots and custom private avatars.
 profiles/
 KeleCompanion/

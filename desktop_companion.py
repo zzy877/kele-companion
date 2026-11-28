@@ -26,6 +26,7 @@ import importlib
 import app.runtime_paths as runtime_paths
 importlib.reload(runtime_paths)
 from app.config import CONFIG
+from app.process_runtime import server_command,desktop_command
 PATHS = runtime_paths.PATHS
 SPACE = PATHS.data / 'desktop-companion'
 STARTUP_NAME = 'Kele Desktop Companion.lnk' if not PATHS.managed else 'Kele-'+PATHS.profile_id+'-'+PATHS.instance_id[:8]+' Desktop Companion.lnk'
@@ -80,7 +81,7 @@ def set_autostart(enabled: bool):
         "$ErrorActionPreference='Stop'; $s=New-Object -ComObject WScript.Shell; "
         f'$l=$s.CreateShortcut({quote(path)}); '
         f'$l.TargetPath={quote(python_executable(True))}; '
-        f'$l.Arguments={quote(subprocess.list2cmdline([str(ROOT / "desktop_companion.py"), "--startup"] + (["--profile",PATHS.profile_id,"--data-home",str(PATHS.directory.parent.parent)] if PATHS.managed else [])))}; '
+        f'$l.Arguments={quote(subprocess.list2cmdline(desktop_command("--startup")[1:] + (["--profile",PATHS.profile_id,"--data-home",str(PATHS.directory.parent.parent)] if PATHS.managed else [])))}; '
         f'$l.WorkingDirectory={quote(ROOT)}; $l.WindowStyle=7; '
         "$l.Description='可乐桌面陪伴：登录后自动出现，托盘中可退出'; "
         f'$l.IconLocation={quote(str(PATHS.data / "icons/kola.ico") + ",0")}; $l.Save()'
@@ -261,7 +262,7 @@ class Companion:
                             break
                         logging.info('启动可乐服务，端口 %s', self.port)
                         try:
-                            self.child = subprocess.Popen([python_executable(True), str(ROOT / 'run.py'), '--host', '127.0.0.1', '--port', str(self.port), '--log'],
+                            self.child = subprocess.Popen(server_command('--host','127.0.0.1','--port',str(self.port),'--log',root=ROOT),
                                                           cwd=str(ROOT), creationflags=FLAGS)
                         except OSError:
                             logging.exception('启动服务失败')

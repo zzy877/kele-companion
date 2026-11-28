@@ -26,4 +26,6 @@ FFmpeg 未打包。如另行分发其二进制，应根据具体构建版本遵�
 
 ## 原创代码
 
+Windows 发行包额外使用 pywebview、pythonnet、clr-loader、comtypes，以及系统 WebView2 Runtime。第三方组件保持其上游许可；构建脚本会收集已安装 Python 包的许可文件到安装包 `licenses` 目录。WebView2 Runtime 由微软提供，不在本包内重新分发。Inno Setup 只用于构建安装器，使用时应遵守所选编译器版本许可。
+
 原创代码采用根目录 LICENSE 中的 MIT 许可。该许可不替代上述第三方库、模型或衍生形象的许可；导入的自定义资源也不自动获得再分发授权。公开发布仍需复核隐私与资源授权。

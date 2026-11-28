@@ -1,5 +1,6 @@
 """可乐的娱乐操作：明确动作、真实观察和长期活动记录。"""
 from __future__ import annotations
+from .process_runtime import worker_command
 import base64,ctypes,json,re,subprocess,sys,threading
 from ctypes import wintypes
 from contextlib import contextmanager
@@ -84,7 +85,7 @@ def native_observation(name,config):
     app=desktop_apps.match(name)
     if not app:raise ValueError('没有找到这个应用')
     worker=Path(__file__).with_name('window_reader.py')
-    result=subprocess.run([sys.executable,'-X','utf8',str(worker)],input=json.dumps(app,ensure_ascii=False).encode(),
+    result=subprocess.run(worker_command('app.window_reader'),input=json.dumps(app,ensure_ascii=False).encode(),
                           capture_output=True,timeout=10,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     try:data=json.loads(result.stdout.decode('utf-8-sig'))
     except ValueError:raise RuntimeError('窗口读取组件没有返回可用内容')

@@ -6,6 +6,10 @@
 
 ## 第一次使用
 
+Windows 用户优先使用 [Releases](https://github.com/zzy877/kele-companion/releases) 中的安装包或完整便携包（发布后可下载）。双击安装后从桌面“可乐 App”打开，使用独立窗口，无需另装 Python。需要 Microsoft Edge WebView2 Runtime。安装、更新和卸载保留本机个人档案；首次启动仍需设置自己的伙伴与模型连接。
+
+从源码运行独立 Windows 窗口可安装 `requirements-windows.txt` 后执行 `python kele_app.py`。安装包构建、托盘退出、档案位置与分发限制见 [Windows App 说明](packaging/README.md)。
+
 推荐 Windows 10/11、Python 3.12 和现代浏览器。下载或克隆代码后，在代码目录执行：
 
 ```powershell

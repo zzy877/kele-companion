@@ -1,5 +1,6 @@
 """可乐专用 Edge 窗口：读取、官方站搜索、结果打开、播放控制。"""
 from __future__ import annotations
+from .process_runtime import worker_command
 import base64,html,json,os,random,re,socket,subprocess,sys,threading,time,urllib.request
 from pathlib import Path
 from contextlib import contextmanager
@@ -31,7 +32,7 @@ def _protect():
         if alive(state.get('owner',0)):raise RuntimeError('另一个可乐进程正在保护网页窗口，请稍后重试')
     state_path=PATHS.data/'computer-browser-safe-v2/guard.json'
     if not _PROXY_PORT:raise RuntimeError('专用窗口缺少安全网络出口，本次不会打开网页')
-    _GUARD=subprocess.Popen([sys.executable,'-m','app.browser_guard',str(_PORT),_PAGE,str(os.getpid()),str(state_path),str(_PROXY_PORT)],cwd=Path(__file__).resolve().parent.parent,
+    _GUARD=subprocess.Popen(worker_command('app.browser_guard',_PORT,_PAGE,os.getpid(),state_path,_PROXY_PORT),cwd=Path(__file__).resolve().parent.parent,
         creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     deadline=time.monotonic()+14
     while time.monotonic()<deadline:

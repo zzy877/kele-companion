@@ -25,7 +25,8 @@ def main():
         except OSError:return False
     if not ready():
         program=Path(__file__).resolve().parent/'run.py'
-        command=[sys.executable,str(program),'--profile',args.profile,'--port',str(port)]
+        from app.process_runtime import server_command
+        command=server_command('--profile',args.profile,'--port',str(port))
         if args.data_home:command+=['--data-home',args.data_home]
         child=subprocess.Popen(command,cwd=program.parent)
         deadline=time.monotonic()+25

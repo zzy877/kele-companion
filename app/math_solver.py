@@ -1,5 +1,6 @@
 """A small safe symbolic calculator. Expressions are parsed from a strict AST whitelist."""
 from __future__ import annotations
+from .process_runtime import worker_command
 
 import ast
 import json
@@ -142,7 +143,7 @@ def calculate(request):
 
 
 def run(request):
-    command = [sys.executable, '-X', 'utf8', '-m', 'app.math_solver', '--worker']
+    command = worker_command('app.math_solver','--worker')
     try:
         proc = subprocess.run(command, input=json.dumps(request).encode('utf-8'),
                               capture_output=True, timeout=6,

@@ -1,5 +1,6 @@
 """Read explicitly selected study files into memory without saving or rewriting them."""
 from __future__ import annotations
+from .process_runtime import worker_command
 
 import base64
 import io
@@ -223,7 +224,7 @@ def read_uploaded(name, encoded):
         raise ValueError('文件超过 6 MB，请先缩小文件')
     try:
         proc = subprocess.run(
-            [sys.executable, '-X', 'utf8', '-m', 'app.file_analysis', '--worker'],
+            worker_command('app.file_analysis','--worker'),
             input=payload, capture_output=True, timeout=10,
             cwd=Path(__file__).resolve().parent.parent,
             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))

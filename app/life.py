@@ -1,5 +1,6 @@
 """短暂摄像头查看、真实生活日志与独处休闲。"""
 from __future__ import annotations
+from .process_runtime import worker_command
 import io,json,math,random,re,subprocess,sys,threading,wave
 from datetime import timedelta
 from pathlib import Path
@@ -61,7 +62,7 @@ def camera_peek(config,store):
     space.event(store,'camera_attempt','短暂查看摄像头，不保存照片')
     try:
         # 独立进程限制设备驱动卡住的时间，且避免后台线程的OpenCV窗口问题。
-        result=subprocess.run([sys.executable,'-X','utf8',str(Path(__file__).with_name('camera_worker.py')),str(vision.camera_index(config))],capture_output=True,timeout=15,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        result=subprocess.run(worker_command('app.camera_worker',vision.camera_index(config)),capture_output=True,timeout=15,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         if result.returncode or not result.stdout.startswith(b'\xff\xd8'):raise ValueError('摄像头未返回可用画面，可能被占用、遮挡或未授权')
         image=result.stdout
     except (ValueError,subprocess.TimeoutExpired) as exc:

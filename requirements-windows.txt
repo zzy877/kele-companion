@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-desktop.txt
+pywebview==6.2.1
+comtypes>=1.4,<2
