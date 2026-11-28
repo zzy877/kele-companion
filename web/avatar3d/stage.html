@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>可乐 · 新形象</title>
+<style>html,body,#stage{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}#loading{position:absolute;inset:0;display:grid;place-items:center;color:#947f6e;font:14px 'Microsoft YaHei',sans-serif;pointer-events:none}#loading[hidden]{display:none}</style>
+<script type="importmap">{"imports":{"three":"/avatar3d/vendor/three.module.js"}}</script><div id="stage"></div><div id="loading">可乐正在过来…</div>
+<script type="module">
+import{KeleAvatar,ACTIONS}from'./avatar-engine.js';const q=new URLSearchParams(location.search);const avatar=new KeleAvatar(document.querySelector('#stage'),{manual:q.has('export'),view:q.get('view')||'full'});window.avatar=avatar;window.avatarActions=ACTIONS;
+try{await avatar.ready;document.querySelector('#loading').hidden=true;window.avatarReady=true;if(q.get('action'))avatar.play(q.get('action'));}catch(e){window.avatarFailure=e.message;document.querySelector('#loading').textContent='形象暂时没加载好，请重新打开';console.error(e)}
+addEventListener('message',event=>{if(event.origin!==location.origin)return;const d=event.data;if(d?.type==='kele-avatar'){if(d.action)avatar.play(d.action);if(d.state)avatar.setState(d.state);if(d.view)avatar.setView(d.view);if(typeof d.mouth==='number')avatar.setMouth(d.mouth);}});
+addEventListener('pagehide',()=>avatar.dispose(),{once:true});
+</script></html>

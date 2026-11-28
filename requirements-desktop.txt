@@ -1,0 +1,3 @@
+# Optional Windows desktop companion, separate from the existing server runtime.
+Pillow>=10.0
+pystray>=0.19.5

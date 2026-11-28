@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>可乐 · 我们的小日常</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/companion.css" />
+<link rel="stylesheet" href="/experience.css" />
+<link rel="stylesheet" href="/agency.css" />
+<link rel="stylesheet" href="/inner-life.css" />
+<link rel="stylesheet" href="/leisure.css" />
+<link rel="stylesheet" href="/chat-ui.css" />
+<link rel="stylesheet" href="/self-life.css" />
+<link rel="stylesheet" href="/mind.css" />
+<link rel="stylesheet" href="/together.css" />
+<link rel="stylesheet" href="/creative.css" />
+<link rel="stylesheet" href="/video-library.css" />
+<link rel="stylesheet" href="/chat-polish.css" />
+<link rel="stylesheet" href="/video-call.css" />
+<link rel="stylesheet" href="/cozy-room.css" />
+<link rel="stylesheet" href="/avatar-wardrobe.css" />
+<script type="importmap">{"imports":{"three":"/avatar3d/vendor/three.module.js"}}</script>
+<meta name="theme-color" content="#f8efe7" />
+</head>
+<body>
+<div class="phone">
+  <header class="topbar">
+    <div class="avatar" id="avatar">·</div>
+    <div class="who">
+      <div class="name-row">
+        <span class="name" id="topName">连接中…</span>
+        <span class="stage" id="topStage">初识</span>
+      </div>
+      <div class="sub" id="topSub">正在连接…</div>
+    </div>
+    <div class="top-actions">
+      <button class="quiet-button" id="btnPhoneLink" type="button" title="连接手机聊天">手机连接</button>
+      <button class="quiet-button" data-video-call title="和可乐视频通话">视频通话</button>
+      <button class="icon-btn" id="btnPause" title="暂停/恢复主动联系" aria-label="暂停或恢复主动联系">⏸</button>
+      <button class="icon-btn" id="btnRefresh" title="刷新" aria-label="刷新聊天">⟳</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <main id="viewChat" class="view active">
+    <div class="conversation-pane">
+    <section class="avatar-card avatar-card-mobile" id="avatarCardMobile" aria-label="可乐的虚拟形象">
+      <div class="avatar-stage"><img src="/avatar3d/portrait.png" alt="可乐的虚拟形象" /></div>
+      <div class="avatar-card-copy"><span class="chat-eyebrow">KELE IS HERE</span><h2>可乐在这里</h2><p id="avatarStatusMobile">安静地陪着你，等你说下一句。</p></div>
+    </section>
+    <div class="chat-heading"><div><span class="chat-eyebrow">OUR LITTLE CORNER</span><h1>今天也，慢慢聊。</h1><p>想到什么就说什么，不用准备好话题。</p></div><div class="chat-heading-actions"><button class="quiet-button" id="btnOpenArchive">翻翻旧聊天</button><button type="button" class="chat-look-button" id="btnChatLook" aria-expanded="false" aria-controls="chatLookPanel" title="聊天外观">Aa <span>外观</span></button></div></div>
+    <div id="chatLookPanel" class="chat-look-panel" hidden><label>房间的颜色<select id="chatTheme"><option value="rose">暖桃玫瑰</option><option value="day">奶油白昼</option><option value="night">晚安深蓝</option></select></label><label>聊天字号<select id="chatFont"><option value="normal">舒适 · 15px</option><option value="large">大一点 · 17px</option><option value="larger">更清楚 · 19px</option></select></label><button type="button" class="quiet-button" id="btnChatLookClose">收起</button></div>
+    <div class="mode-bar" id="chatModes" aria-label="陪伴方式">
+      <button data-mode="daily" class="mode-chip selected">日常</button><button data-mode="listen" class="mode-chip">听我说说</button><button data-mode="ideas" class="mode-chip">一起想办法</button><button data-mode="play" class="mode-chip">轻松一点</button>
+    </div>
+    <div class="chat-starters" aria-label="不知道说什么时"><span>从一句小事开始</span><button type="button" data-starter="我回来啦。">我回来啦</button><button type="button" data-starter="今天想让你听我说说，先不用给建议。">听我说说今天</button><button type="button" data-starter="陪我轻松聊一会儿吧。">随便聊聊</button></div>
+    <button class="quiet-button older-button" id="btnOlderMessages">加载更早的聊天</button>
+    <div class="messages" id="messages" aria-label="聊天记录"></div>
+    <button type="button" id="btnLatestMessage" class="chat-latest-button" hidden>回到最新 <span aria-hidden="true">↓</span></button>
+    <div class="typing" id="typing" role="status" aria-label="可乐正在回复" hidden><span></span><span></span><span></span><small>正在接你的话…</small></div>
+    <div id="photoPreview" class="photo-preview" hidden></div>
+    <div class="voice-status" id="webVoiceStatus" hidden></div>
+    <form class="composer" id="composer">
+      <button type="button" id="btnSharePhoto" class="icon-btn" title="分享图片" aria-label="分享图片">＋</button>
+      <textarea id="input" rows="1" aria-label="给可乐的消息" placeholder="把想说的话，留在这里…"></textarea>
+      <button type="submit" id="btnSend" class="send">发送</button>
+      <button type="button" id="btnStopReply" class="send" hidden>停止</button>
+    </form>
+    <div class="composer-foot"><div><button class="quiet-button" id="btnWebVoice">语音聊聊</button><button class="quiet-button" id="btnVoiceInterrupt" hidden>等一下，我来说</button></div><div class="composer-advanced-tools"><button type="button" id="btnAttachStudyFile" title="只读分析文件" aria-label="只读分析文件">文件</button><button type="button" id="btnOpenMathTool" title="高数符号演算" aria-label="高数符号演算">∑ 高数</button></div><span id="composerModeHint">原来的可乐，只换一种陪伴方式</span></div>
+    <input type="file" id="sharePhotoFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+    <input type="file" id="studyFile" accept=".txt,.md,.csv,.srt,.vtt,.log,.rst,.pdf,.docx,.xlsx,.pptx" hidden />
+    <section id="studyFilePreview" class="study-file-preview" hidden aria-live="polite"></section>
+    </div>
+    <aside class="chat-sidecar" aria-label="聊天小角落">
+      <section class="avatar-card" aria-label="可乐的虚拟形象">
+        <div class="avatar-stage" id="keleAvatarStage">
+          <img id="keleAvatar" src="/avatar3d/portrait.png" alt="可乐：深棕长发、自然比例的3D形象" />
+          <span class="avatar-sparkle avatar-sparkle-one" aria-hidden="true">✦</span>
+          <span class="avatar-sparkle avatar-sparkle-two" aria-hidden="true">·</span>
+        </div>
+        <div class="avatar-card-copy">
+          <span class="chat-eyebrow">KELE IS HERE</span>
+          <h2>可乐在这里</h2>
+          <p id="avatarStatus">安静地陪着你，等你说下一句。</p>
+        </div>
+      </section>
+      <section class="chat-room-card"><div class="chat-room-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="none">
+  <ellipse cx="120" cy="199" rx="79" ry="9" fill="currentColor" opacity=".05"/>
+  <path class="room-art-haze" d="M35 161V90a85 85 0 0 1 170 0v71Z"/>
+  <circle class="room-art-surface" cx="174" cy="47" r="18" opacity=".7"/>
+  <path class="room-art-paper" d="m38 122 121-19 16 86-121 19Z"/>
+  <path class="room-art-surface" d="m43 127 110-17 14 73-110 17Z"/>
+  <path d="m62 147 38-6M65 154l30-5M68 175l48-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".17"/>
+  <path class="room-art-petal" d="M108 159c-13-10-22 9 3 15 22-14 8-29-3-15Z" opacity=".8"/>
+  <path class="room-art-ink" d="M160 183c-2-33-1-67 13-103M161 168c14-23 22-40 21-61M159 156c-9-29-15-43-23-58" stroke-width="2.7" stroke-linecap="round"/>
+  <path class="room-art-leaf" d="M160 155c-19-2-33-20-34-36 19 3 28 16 34 36ZM165 140c22-1 32-18 30-30-20 4-27 14-30 30Z" opacity=".9"/>
+  <path class="room-art-petal" d="M172 83c-16-6-21-21-12-32 7 0 11 8 14 13 3-9 12-16 18-13 9 11 1 25-20 32Z"/>
+  <path class="room-art-petal" d="M137 102c-18-2-27-14-22-26 7-3 12 4 16 8 1-9 7-17 15-16 13 6 11 22-9 34Z" opacity=".82"/>
+  <path class="room-art-petal" d="M182 112c-15-7-18-19-12-27 6 0 9 6 12 11 4-7 11-11 16-8 6 10 0 20-16 24Z" opacity=".72"/>
+  <path class="room-art-paper" d="M139 173h46l-7 29h-33Z"/>
+  <path d="M145 177h33" stroke="currentColor" stroke-width="1.5" opacity=".13"/>
+  <path d="m43 70 2-5 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM201 155l1-4 2 4 4 2-4 1-2 4-1-4-4-1 4-2Z" fill="currentColor" opacity=".25"/>
+</svg>
+</div><span class="chat-eyebrow">A PLACE FOR US</span><h2>把小事，说给你听</h2><p>一段碎碎念，一点小心事。<br>在这里，慢慢说就好。</p><span class="room-flower" aria-hidden="true">✳</span></section>
+      <section class="chat-mode-card"><span class="chat-side-label">这一刻的陪伴</span><h3 id="chatModeTitle">自然地聊聊</h3><p id="chatModeDescription">今天的碎碎念，突然想到的小事，都可以。</p><div class="chat-side-line"></div><button type="button" id="btnChatTogether" class="chat-side-link">去我们的小日常 <span aria-hidden="true">↗</span></button><button type="button" id="btnChatArchive" class="chat-side-link">翻翻聊过的片段 <span aria-hidden="true">↗</span></button></section>
+      <section class="chat-room-shortcuts"><p class="chat-room-label">留一点时间给我们</p><div class="chat-room-extras"><button type="button" id="btnChatStory">一起编故事</button><button type="button" id="btnChatShelf">翻翻她的作品</button></div></section>
+      <p class="chat-side-foot">把平常的一天，聊成我们的日常。</p>
+    </aside>
+  </main>
+
+  <main id="viewTogether" class="view companion-view">
+    <section class="together-hero">
+      <div class="hero-orbit" aria-hidden="true"><div class="hero-orb"></div><i></i><i></i><i></i></div>
+      <div class="eyebrow">OUR LITTLE EVERYDAY</div>
+      <h1 id="togetherGreeting">留一点时间，给我们。</h1>
+      <p id="togetherSub">聊天、分享、各自做点喜欢的小事。</p>
+      <div class="identity-note" id="identityNote">底层性格与关系保持原样</div>
+    </section>
+    <div class="together-stats" id="togetherStats"></div>
+    <section id="cozyRoom" class="cozy-room" aria-label="可乐的日常小客厅" data-scene="sunset">
+      <div class="room-welcome">
+        <div><div class="eyebrow">A LIGHT LEFT ON FOR YOU</div><h2>回来啦。<br>灯还为你留着。</h2><p>一盘还没下完的棋，几页新添的星光。今天的小事，慢慢翻给你看。</p><label class="room-scene">窗边光线<select id="roomScene"><option value="day">清晨</option><option value="sunset" selected>暮色</option><option value="night">夜灯</option></select></label></div>
+        <svg class="room-welcome-art" viewBox="0 0 360 290" role="img" aria-label="窗边亮着灯的小客厅，有沙发、一本书和绿植">
+          <defs><linearGradient id="roomWindow" x2="0" y2="1"><stop class="sky" stop-color="currentColor"/><stop offset="1" class="glow"/></linearGradient></defs>
+          <path class="wall" d="M20 30Q20 10 40 10H320Q340 10 340 30V250H20Z"/><ellipse cx="182" cy="258" rx="152" ry="19" fill="#b5a096" opacity=".13"/>
+          <rect x="112" y="28" width="124" height="142" rx="60" class="sky"/><circle cx="195" cy="76" r="20" class="glow"/><path d="M112 119Q139 94 169 121T236 120V170H112Z" class="leaf" opacity=".32"/>
+          <path d="M173 29V171M113 105H236" fill="none" stroke="#fbf5e9" stroke-width="6"/><path d="M105 172H244" stroke="#cbb7a7" stroke-width="7" stroke-linecap="round"/>
+          <path d="M274 91V242M259 243H289" class="ink" stroke-width="3" stroke-linecap="round"/><path d="M251 75H292L303 104H241Z" class="glow"/><ellipse cx="273" cy="109" rx="24" ry="7" class="glow" opacity=".32"/>
+          <rect x="68" y="173" width="165" height="58" rx="18" fill="#c2aea4"/><rect x="80" y="181" width="67" height="37" rx="11" fill="#e0c8b9"/><rect x="151" y="181" width="67" height="37" rx="11" fill="#d9c7b7"/><rect x="62" y="205" width="179" height="31" rx="11" fill="#c2aea4"/>
+          <path d="M79 235V246M222 235V246" class="ink" stroke-width="5"/><rect x="183" y="190" width="34" height="27" rx="7" class="leaf" opacity=".75"/>
+          <ellipse cx="159" cy="249" rx="46" ry="10" fill="#ded0ba"/><path d="M131 245L152 240L169 246L148 251Z" fill="#fcf2db"/><path d="M152 240L171 238L189 244L169 246Z" fill="#efe0c8"/><path d="M168 245V250" stroke="#af9780" fill="none"/>
+          <path d="M44 235L39 205H69L64 235Q54 241 44 235Z" fill="#ceac96"/><path d="M54 209V167" class="ink" stroke-width="2"/><path class="leaf" d="M54 193Q26 194 29 177Q47 173 54 193M54 180Q76 177 74 161Q55 161 54 180M54 170Q38 165 42 148Q60 153 54 170"/>
+          <circle cx="212" cy="53" r="2" fill="#fff4d8"/><circle cx="132" cy="72" r="1.5" fill="#fff4d8"/>
+        </svg>
+      </div>
+      <div class="room-mini-shelf">
+        <article class="room-shelf-item"><span class="room-shelf-icon" aria-hidden="true">◒</span><h3>还想接着下的棋</h3><p id="roomChessProgress">正在取出棋盘…</p><button data-room-go="leisurePanel">去小工作室 →</button></article>
+        <article class="room-shelf-item"><span class="room-shelf-icon" aria-hidden="true">✧</span><h3>收集一点星光</h3><p id="roomSkyProgress">正在翻星座手账…</p><button data-room-go="leisurePanel">翻翻星座手账 →</button></article>
+        <article class="room-shelf-item"><span class="room-shelf-icon" aria-hidden="true">▤</span><h3>慢慢攒下的喜欢</h3><p>故事、画作与日记，<br>都在原来的那一页。</p><button data-room-go="bookshelfPanel">去作品书架 →</button></article>
+      </div>
+      <div class="room-rest"><div class="room-rest-orbit"><time id="roomRestTime">3:00</time></div><div><h3>什么都不做，也很好。</h3><p id="roomRestCopy">留一盏灯，让思绪慢一点。</p></div><div class="room-rest-tools"><button id="roomRestToggle">安静歇三分钟</button><button id="roomRestReset" class="room-text-button">重新开始</button></div></div>
+      <div class="room-day-section"><div class="room-day-head"><div class="room-day-count"><strong id="roomCount">—</strong><span id="roomCountCopy">今天留下的小片刻</span></div><div class="room-day-tools"><button id="roomDayPrev" aria-label="前一天">←</button><input id="roomDay" type="date" aria-label="翻看哪一天"/><button id="roomDayNext" aria-label="后一天">→</button><button id="roomRefresh" aria-label="刷新日常记录">刷新</button></div></div>
+      <input id="roomSearch" class="room-search" type="search" maxlength="100" placeholder="找找这一天的画、棋局或一句感想…" aria-label="搜索当前展示的生活记录"/><div id="roomFilters" class="room-filters" aria-label="生活记录分类"></div><div id="roomTimeline" class="room-timeline"></div><p id="roomLoadStatus" class="room-load-status" role="status"></p></div>
+      <dialog id="roomReader" class="room-reader"><div class="room-reader-heading"><h3 id="roomReadTitle">她的一页日常</h3><button id="roomReaderClose" class="room-text-button">合上</button></div><div id="roomReadBody"></div></dialog>
+    </section>
+    <section class="feeling-card"><span class="feeling-dot" aria-hidden="true"></span><div><strong id="feelingLine">自在地陪着你</strong><p id="feelingSub">情绪跟着这段相处自然变化。</p></div></section>
+    <div class="section-heading"><h2>现在想一起做什么</h2><span>不必每次都找话题</span></div>
+    <div class="activity-grid">
+      <button class="activity-card" data-quick="我想和你说说今天的事，你先听听我。" data-companion-mode="listen"><span class="card-symbol">☾</span><strong>听我说说</strong><small>不用急着给答案</small></button>
+      <button class="activity-card" data-quick="陪我玩一个轻松的文字小游戏吧，一轮一轮来。" data-companion-mode="play"><span class="card-symbol">✧</span><strong>轻松玩一会</strong><small>联想、接故事、小谜题</small></button>
+      <button class="activity-card" id="btnTogetherPhoto"><span class="card-symbol">▧</span><strong>分享眼前</strong><small>给她看看今天的照片</small></button>
+      <button class="activity-card" id="btnTogetherVoice"><span class="card-symbol">◌</span><strong>语音陪伴</strong><small>说完，她接着说</small></button>
+    </div>
+    <section class="focus-card"><div><div class="eyebrow">A LITTLE FOCUS</div><h2>一起专注一会儿</h2><p id="focusStatus">各自做自己的事，也算在一起。</p></div><div class="focus-controls"><select id="focusMinutes" aria-label="专注时长"><option value="15">15分钟</option><option value="25" selected>25分钟</option><option value="45">45分钟</option></select><button class="btn primary" id="btnStartFocus">开始</button><button class="btn" id="btnEndFocus" hidden>提前结束</button></div></section>
+    <div class="section-heading"><h2>慢慢长出来的日常</h2><span>有自己的打算，也记得来时的路</span></div>
+    <section class="inner-living" aria-label="可乐的个人生活">
+      <div class="inner-heading"><div><div class="eyebrow">HER OWN LITTLE WORLD</div><h2>一件小事，慢慢做成。</h2></div><span class="inner-state" id="innerState">正在翻开小本子</span></div>
+      <p class="inner-intro" id="innerIntro">喜欢可以慢慢积累，想法也可以慢慢变化。</p>
+      <div class="inner-goal" id="innerGoal"></div>
+      <div class="inner-controls"><select id="innerKind" aria-label="个人兴趣计划"><option value="">让她自己选</option></select><button class="btn primary" id="btnInnerNew">开始一件小事</button><button class="quiet-button" id="btnInnerAdvance" hidden>继续一步</button><button class="quiet-button" id="btnInnerPause" hidden>先放一放</button><button class="quiet-button" id="btnInnerShelve" hidden>收进旧计划</button></div>
+      <div id="innerInterests" class="inner-interests"></div>
+      <details class="inner-evidence"><summary>她的想法从哪里来</summary><div id="innerSources"></div></details>
+      <div class="inner-notebook-heading"><h3>自己的小本子</h3><button class="quiet-button" id="btnInnerReview">留一页今天的回顾</button></div>
+      <div id="innerNotebooks" class="inner-notebooks"></div>
+      <details class="inner-note-editor"><summary>给她的手账留一笔</summary><form id="innerNoteForm"><label>标题<input id="innerNoteTitle" maxlength="80" placeholder="想留住的一句话" required /></label><label>正文<textarea id="innerNoteText" maxlength="12000" rows="3" placeholder="新建一页，之前的每一页都保留。" required></textarea></label><button class="btn" type="submit">新建这一页</button></form></details>
+      <div id="innerReader" class="inner-reader" hidden><div class="inner-reader-heading"><strong id="innerReadTitle"></strong><button class="quiet-button" id="btnInnerClose">合上</button></div><p id="innerReadCoverage" class="hint"></p><pre id="innerReadText"></pre></div>
+      <details class="inner-history"><summary>以前做过的小计划</summary><div id="innerHistory"></div></details>
+      <p id="innerError" class="hint" role="status" hidden></p>
+    </section>
+    <section id="togetherPanel" class="shared-panel" aria-label="我们的小片刻"></section>
+    <section id="creativePanel" class="shared-panel creative-panel" aria-label="一起编的故事"></section>
+    <section id="bookshelfPanel" class="shared-panel bookshelf-panel" aria-label="可乐作品书架"></section>
+    <section id="videoLibraryPanel" class="video-library" aria-label="一起看过的视频时间轴"></section>
+    <section id="mindPanel" class="mind-panel" aria-label="相处节奏与慢慢形成的偏好"></section>
+    <section id="selfLifePanel" class="self-living" aria-label="可乐的成长与小愿望" aria-live="polite"></section>
+    <section id="leisurePanel" class="leisure-panel" aria-label="可乐的游乐工作室"></section>
+    <div class="section-heading"><h2>她的自由时间</h2><span id="agencyRhythm">慢慢有自己的兴趣</span></div>
+    <section class="agency-living">
+      <div class="agency-garden"><span aria-hidden="true">♧</span><div><strong>窗边的数字花园</strong><p id="agencyGarden">种子在小花盆里，等一个照料日。</p></div></div>
+      <div class="interest-tools"><button class="btn" data-agency-activity="garden">照料花园</button><button class="btn" data-agency-activity="reading">读一点新知识</button><button class="btn" data-agency-activity="game">让她自己下盘棋</button><button class="btn" data-agency-activity="">她自己选</button></div>
+      <div id="agencyInterests" class="hint"></div><p id="agencyLatest" class="hint"></p><div id="agencyLatestWork"></div>
+      <div class="agency-game-head"><strong>和可乐下一盘井字棋</strong><button id="btnAgencyNewGame" class="quiet-button">开一局新棋</button></div>
+      <p id="agencyGameStatus" class="hint">你执 X，可乐执 O；点一个空格，一人一步。</p>
+      <div id="agencyBoard" class="agency-board" aria-label="井字棋棋盘"></div>
+    </section>
+    <div class="section-heading"><h2>她自己的小日子</h2><span>来自实际活动记录</span></div>
+    <section class="living-card"><p id="togetherLife">她的新作品和日记会慢慢积累在这里。</p><div id="togetherDiary"></div><div id="togetherVideo"></div><button class="quiet-button" id="btnSeeLifeSettings">查看生活安排与作品</button></section>
+    <div class="section-heading"><h2>慢慢做下去的喜欢</h2><span>每一页都是新作品</span></div>
+    <div class="interest-grid" id="interestProjects"></div>
+    <div class="interest-tools"><button class="quiet-button" data-pastime="serial">续一章小故事</button><button class="quiet-button" data-pastime="sketchbook">画一页手账</button><button class="quiet-button" data-pastime="puzzle">出个逻辑谜题</button><button class="quiet-button" data-pastime="reflection">写点作品感想</button></div>
+    <div class="section-heading"><h2>还记挂着的事</h2><span>有进展时，顺口告诉她就好</span></div>
+    <div id="experienceThreads" class="experience-threads"></div>
+    <div class="section-heading"><h2>我们聊过的片段</h2><button class="quiet-button" id="btnOurEpisodes">一起翻翻</button></div>
+    <div id="recentEpisodes" class="episode-grid"></div>
+    <div class="section-heading"><h2>想留住的几句话</h2><span>聊天气泡旁点♡收藏</span></div>
+    <div id="togetherBookmarks" class="bookmarks-grid"></div>
+    <section class="appearance-card"><div><h2>舒服一点的界面</h2><p>只调表达与外观，不改她是谁。</p></div><div class="row gap"><select id="hubTheme" aria-label="界面主题"><option value="rose">微醺玫瑰</option><option value="night">晚安深蓝</option><option value="day">奶油白昼</option></select><select id="hubLength" aria-label="回复长度"><option value="natural">自然长短</option><option value="short">简短几句</option><option value="detailed">多说一点</option></select></div><label class="check"><input id="hubDetails" type="checkbox" /> 显示记忆与情绪的详细说明</label></section>
+  </main>
+
+  <main id="viewArchive" class="view">
+    <div class="section-heading"><h2>我们的聊天档案</h2><span>原话一直保留</span></div>
+    <form id="archiveSearch" class="row gap"><input id="archiveQuery" placeholder="搜名字、话题或一句记得的话…" /><button class="btn primary">搜索</button></form>
+    <div id="archiveResults" class="archive-results"></div><button class="btn" id="btnMoreArchive" hidden>再找更早的</button>
+  </main>
+
+  <main id="viewEpisodes" class="view">
+    <div class="section-heading"><h2>我们聊过的片段</h2><span>按原话整理，没有改写回忆</span></div>
+    <form id="episodeSearch" class="row gap"><input id="episodeQuery" placeholder="找一个话题、名字，或那天说过的话…"/><button class="btn primary">找找看</button></form>
+    <div id="episodeResults" class="episode-results"></div><button class="btn" id="btnMoreEpisodes" hidden>再翻更早的</button>
+  </main>
+
+  <main id="viewMemory" class="view">
+    <div class="panel-head">
+      <h2>她记得的事</h2>
+      <span class="hint" id="memoryCount"></span>
+    </div>
+    <div class="row gap">
+      <select id="memTypeFilter">
+        <option value="">全部类型</option>
+        <option value="profile">资料</option>
+        <option value="preference">喜好</option>
+        <option value="event">经历过</option>
+        <option value="commitment">约定</option>
+        <option value="emotion">情绪</option>
+        <option value="temporary">近期状态</option>
+        <option value="fact">其他事实</option>
+      </select>
+      <label class="check"><input type="checkbox" id="memShowExpired" /> 含已过期</label>
+    </div>
+    <div class="row gap">
+      <input id="memNewContent" placeholder="手动添加一条记忆，例如：用户不喜欢香菜" />
+      <select id="memNewType">
+        <option value="preference">喜好</option>
+        <option value="profile">资料</option>
+        <option value="commitment">约定</option>
+        <option value="event">经历过</option>
+        <option value="temporary">近期状态</option>
+        <option value="fact">其他事实</option>
+      </select>
+      <button id="memAdd" class="btn">添加</button>
+    </div>
+    <div id="memoryList" class="list"></div>
+  </main>
+
+  <main id="viewReminder" class="view">
+    <div class="panel-head">
+      <h2>约定与提醒</h2>
+      <span class="hint">到点前她会主动来提醒你</span>
+    </div>
+    <div class="row gap">
+      <input id="remTitle" placeholder="要提醒什么，例如：交实验报告" />
+    </div>
+    <div class="row gap">
+      <input id="remDue" placeholder="时间：明天 8:00 / 2025-06-01 09:00" />
+      <input id="remDetail" placeholder="备注（可空）" />
+      <button id="remAdd" class="btn">添加</button>
+    </div>
+    <div id="reminderList" class="list"></div>
+  </main>
+
+  <main id="viewSetting" class="view">
+    <div class="panel-head"><h2>设置</h2><span class="hint">改完自动保存</span></div>
+
+    <section class="card">
+      <h3>可乐的表达习惯</h3>
+      <p class="hint">还是原来的可乐。少些套话、重复和连续追问，顺着你的话自然接下去。详细问题会充分讲清，短回应也可以轻轻收住。</p>
+      <label>追问习惯<select id="languageQuestions"><option value="relaxed">顺着话题，偶尔问一句</option><option value="rare">少追问，多接话</option></select></label>
+      <label>口语习惯<select id="languageColloquial"><option value="natural">自然口语，少堆口癖</option><option value="plain">直接朴素，少语气词</option></select></label>
+      <label>表情习惯<select id="languageEmoji"><option value="sparse">偶尔一个就好</option><option value="off">不用表情</option></select></label>
+      <div class="row gap"><button class="btn primary" id="btnSaveLanguage">保存表达习惯</button><button class="btn" id="btnResetLanguage">恢复默认表达</button></div>
+      <p class="hint" id="languageHint">聊天也可以说“以后少追问”“不要用表情”“以后说话直接一点”。</p>
+    </section>
+    <section class="card">
+      <h3>模型连接</h3>
+      <label>接口地址 base_url<input id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1" /></label>
+      <label>API Key<input id="cfgApiKey" type="password" placeholder="sk-...（留空则为离线模式）" /></label>
+      <label>模型名<input id="cfgModel" placeholder="deepseek-chat" /></label>
+      <div class="row gap">
+        <label class="grow">温度 <span id="cfgTempVal">0.85</span>
+          <input id="cfgTemp" type="range" min="0" max="1.5" step="0.05" />
+        </label>
+        <label class="grow">单次最大 tokens
+          <input id="cfgMaxTokens" type="number" min="64" max="4000" step="16" />
+        </label>
+      </div>
+      <div class="row gap">
+        <button id="btnTestLlm" class="btn">测试连通</button>
+        <button id="btnListModels" class="btn">列出可用模型</button>
+        <button id="btnSaveLlm" class="btn primary">保存</button>
+      </div>
+      <div class="hint" id="llmHint"></div>
+      <div class="hint" id="llmModels" hidden></div>
+    </section>
+
+    <section class="card">
+      <h3>人格设定</h3>
+      <p class="hint">底层性格与关系已保护。新的陪伴方式在「在一起」中调整，原设定继续保留。</p>
+      <label>她的名字<input id="cfgName" /></label>
+      <label>她怎么称呼你<input id="cfgCallName" placeholder="例如：小明" /></label>
+      <label>性格（逗号分隔）<input id="cfgTraits" /></label>
+      <label>口癖（逗号分隔）<input id="cfgCatch" /></label>
+      <label>附加设定<textarea id="cfgExtra" rows="3" placeholder="例如：她在读研，喜欢在深夜写代码"></textarea></label>
+      <div class="row gap">
+        <label class="grow">关系阶段
+          <select id="cfgStage">
+            <option value="auto">自动（按相处时长与互动量）</option>
+            <option value="初识">初识</option>
+            <option value="熟悉">熟悉</option>
+            <option value="亲近">亲近</option>
+            <option value="亲密">亲密</option>
+          </select>
+        </label>
+        <button id="btnSavePersona" class="btn primary">保存</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>主动联系</h3>
+      <label class="check"><input type="checkbox" id="cfgProactiveOn" /> 启用主动联系</label>
+      <div class="row gap">
+        <label class="grow">安静时段开始<input id="cfgQuietStart" type="number" min="0" max="23" /></label>
+        <label class="grow">安静时段结束<input id="cfgQuietEnd" type="number" min="0" max="23" /></label>
+      </div>
+      <div class="row gap">
+        <label class="grow">每天最多主动消息<input id="cfgDailyLimit" type="number" min="0" max="30" /></label>
+        <label class="grow">每小时最多<input id="cfgMaxPerHour" type="number" min="1" max="10" /></label>
+      </div>
+      <div class="row gap">
+        <label class="grow">两条之间最少间隔（分钟）<input id="cfgMinGap" type="number" min="10" max="720" /></label>
+        <label class="grow">多久没聊就重新起话头（小时）<input id="cfgReengage" type="number" min="0.5" max="24" step="0.5" /></label>
+      </div>
+      <div class="row gap">
+        <label class="grow">久未互动的门槛（小时）<input id="cfgInactivity" type="number" min="1" max="720" /></label>
+        <label class="grow">提前多久提醒约定（分钟）<input id="cfgLead" type="number" min="1" max="1440" /></label>
+      </div>
+      <label class="check"><input type="checkbox" id="cfgMorning" /> 早间问候（8–10 点）</label>
+      <label class="check"><input type="checkbox" id="cfgEvening" /> 晚间问候（20–22 点）</label>
+      <label class="check"><input type="checkbox" id="cfgMealtime" /> 饭点关心（午饭 / 晚饭）</label>
+      <label class="check"><input type="checkbox" id="cfgWindingDown" /> 他熬夜时劝一句休息（23 点）</label>
+      <label class="check"><input type="checkbox" id="cfgFollowup" /> 追问未完结的旧话题 / 关心他之前不好的情绪</label>
+      <label class="check"><input type="checkbox" id="cfgRandom" /> 允许受限制的随机问候</label>
+      <label class="check"><input type="checkbox" id="cfgVoiceOnProactive" /> 她主动开口时同时出声（从电脑音箱放出来）</label>
+      <label class="check"><input type="checkbox" id="cfgEntertainment" /> 她独处时打开娱乐应用、玩 24 点、画画，保存活动记录</label>
+      <label class="check"><input type="checkbox" id="cfgComputer" /> 允许她根据聊天打开本机应用</label>
+      <label class="check"><input type="checkbox" id="cfgAutonomousApps" /> 独处时也允许她自己打开娱乐应用</label>
+      <label class="check"><input type="checkbox" id="cfgObserveWindows" /> 允许她读取指定娱乐应用画面（使用现有视觉服务理解）</label>
+      <label class="check"><input type="checkbox" id="cfgControlEntertainment" /> 允许她搜索内容、打开结果、播放/暂停和翻页</label>
+      <label class="check"><input type="checkbox" id="cfgAutonomousContent" /> 独处时自动寻找、浏览娱乐内容并记录观察</label>
+      <label>她喜欢浏览的话题（逗号分隔）<input id="cfgEntertainmentTopics" placeholder="熊出没，自然风景，科普动画，轻音乐" /></label>
+      <label>离开多久后开始娱乐（分钟）<input id="cfgEntertainmentIdle" type="number" min="5" max="720" /></label>
+      <label>独处活动最短间隔（分钟）<input id="cfgEntertainmentInterval" type="number" min="15" max="720" /></label>
+      <label>外部推送 webhook（可空）<input id="cfgWebhook" placeholder="https://… 收到 JSON：{reason,text}" /></label>
+      <div class="row gap">
+        <button id="btnSaveProactive" class="btn primary">保存</button>
+        <button id="btnTestProactive" class="btn">立即测试一次主动消息</button>
+        <button id="btnEntertainment" class="btn">现在让她做一件小事</button>
+        <button id="btnNotify" class="btn">开启桌面通知</button>
+      </div>
+      <div class="hint" id="proactiveHint"></div>
+      <div class="hint" id="entertainmentHint"></div>
+      <div class="row gap"><select id="computerApps"></select><button id="btnOpenComputerApp" class="btn">让她打开应用</button></div>
+      <div class="hint">可说“看看哔哩哔哩界面”“搜一下熊出没”“打开第一个视频”“暂停播放”“继续播放”。客户端搜索不受支持时，她会使用同平台的专用网页视图。</div>
+      <label>想去哪里看看<select id="computerWebSite"><option>哔哩哔哩</option></select></label>
+      <div class="row gap"><input id="computerSearch" placeholder="例如星空、自然纪录片、艺术或原创音乐" /><button id="btnComputerSearch" class="btn">搜索 / 逛逛</button><button id="btnComputerObserve" class="btn">读取当前娱乐界面</button></div>
+      <label>公开网页链接<input id="computerWebUrl" placeholder="https://… 新站点会先加入需求清单" /></label>
+      <button id="btnComputerWebUrl" class="btn">让她打开这页</button>
+      <div class="hint" id="computerObservationHint"></div>
+    </section>
+
+    <section class="card web-safety-card" id="webSafetyCard">
+      <div class="needs-heading"><div><span class="needs-eyebrow">给彼此一点安心</span><h3>可乐的需求清单 <span id="needsCount" class="needs-count">0</span></h3></div><button class="btn" id="btnRefreshNeeds">刷新</button></div>
+      <p class="hint">想下载、遇到会员、需要验证，或想去一个新站点时，她会先在这里告诉你。下载只在你逐项同意后开始；拒绝后她会换件事做。</p>
+      <p id="webGuardStatus" class="needs-policy" role="status"></p>
+      <div id="companionNeeds" aria-live="polite"></div>
+      <details class="needs-interests"><summary>她想探索的世界</summary>
+        <label>兴趣话题（逗号分隔）<input id="webInterestTopics" placeholder="自然风景，天文宇宙，艺术，轻音乐" /></label>
+        <label>不想看的内容（逗号分隔）<input id="webExcludedTopics" placeholder="你希望她避开的题材" /></label>
+        <fieldset id="webInterestSites"><legend>独处时可以去的地方</legend></fieldset>
+        <button class="btn primary" id="btnSaveWebInterests">保存兴趣与范围</button>
+        <p class="hint">她会轮换兴趣和站点，避免总看同一类。遇到VIP会找官方、授权或原创的免费候选，不绕过付费限制。</p>
+      </details>
+      <p class="hint">普通在线播放会接收临时媒体数据；保存文件、下载整段视频分析都要先批准。公开窗口禁止上传、读取剪贴板、访问私网、登录支付及自行扩权。未知站点不会自动放行。视频分析会使用已配置的模型服务。</p>
+    </section>
+
+    <section class="card">
+      <h3>连续语音的节奏</h3>
+      <label>说话停顿多久后接话<select id="voicePauseLength"><option value="650">快一点 · 约0.65秒</option><option value="900" selected>自然 · 约0.9秒</option><option value="1300">慢慢说 · 约1.3秒</option></select></label>
+      <p class="hint">只保存在当前浏览器。语音识别遇到短暂网络故障会再试一次；结束语音会释放麦克风。</p>
+    </section>
+    <section class="card">
+      <h3>可乐自己的生活</h3>
+      <label class="check"><input type="checkbox" id="cfgLifeEnabled" /> 开启独处生活安排</label>
+      <label class="check"><input type="checkbox" id="cfgAutoCamera" /> 偶尔短暂查看摄像头（不保存照片，使用现有视觉服务分析）</label>
+      <div class="row gap"><label class="grow">查看最短间隔（分钟）<input type="number" id="cfgCameraGap" min="30" max="1440" /></label><label class="grow">每天最多查看次数<input type="number" id="cfgCameraLimit" min="1" max="12" /></label></div>
+      <label class="check"><input type="checkbox" id="cfgCreative" /> 自己写故事、诗、制作迷宫与原创旋律</label>
+      <label class="check"><input type="checkbox" id="cfgOwnMusic" /> 允许播放自己的12秒轻柔旋律（语音对话时跳过）</label>
+      <label class="check"><input type="checkbox" id="cfgDailyDiary" /> 根据真实聊天和活动写每日生活日记</label>
+      <label class="check"><input type="checkbox" id="cfgWholeVideo" /> 允许整段视频音轨识别与画面取样理解</label>
+      <label class="check"><input type="checkbox" id="cfgAutoWholeVideo" /> 独处时可提出整段视频分析申请（下载仍需逐项批准）</label>
+      <label>一次视频最长时长（分钟）<input type="number" id="cfgVideoMax" min="1" max="120" /></label>
+      <div class="hint">只新建可乐自己的作品与日记，不修改你的原视频和其他文件。视频音轨和取样画面交给现有语音/视觉服务分析；长视频在后台处理，可以继续聊天。不能读取的平台视频会说明原因。</div>
+      <div class="row gap"><button class="btn primary" id="btnSaveLife">保存生活设置</button><button class="btn" id="btnLifeDiary">现在写日记</button><button class="btn" id="btnLifeRelax">自己放松一会儿</button><button class="btn" id="btnLifeCamera">短暂看一眼</button></div>
+      <label>视频链接或明确指定的本地视频路径（留空表示当前专用网页视频）<input id="wholeVideoSource" placeholder="https://www.bilibili.com/video/… 或 C:\视频\…mp4" /></label>
+      <div class="row gap"><button class="btn" id="btnWholeVideo">理解整段视频</button><button class="btn" id="btnStopVideo">停止视频分析</button><button class="btn" id="btnRefreshLife">刷新生活记录</button></div>
+      <div class="hint" id="lifeHint"></div>
+      <div id="lifeWorks"></div>
+    </section>
+
+    <section class="card">
+      <h3>可乐的行动空间</h3>
+      <p class="hint">她可以读你指定的普通窗口和文本，积累知识、照料数字花园、下棋，并打开自己的作品副本。原个人文件保持只读。</p>
+      <div id="agencyPermissionList"></div>
+      <div class="row gap"><label class="grow">独处活动间隔（分钟）<input id="agencyInterval" type="number" min="15" max="720" /></label><label class="grow">每日最多活动<input id="agencyDaily" type="number" min="1" max="30" /></label></div>
+      <div class="row gap"><button id="btnAgencySave" class="btn primary">保存行动权限</button><button id="btnAgencyPause" class="btn">暂停电脑操作与自主活动</button></div>
+      <div class="agency-divider"></div>
+      <label>指定一个普通应用窗口<select id="agencyWindows"><option value="">先刷新窗口列表</option></select></label>
+      <div class="row gap"><button id="btnAgencyWindows" class="btn">刷新窗口列表</button><button id="btnAgencyObserve" class="btn">让她看看这个窗口</button></div>
+      <div class="row gap"><button class="btn" data-window-action="focus">切换到窗口</button><button class="btn" data-window-action="minimize">最小化</button><button class="btn" data-window-action="restore">还原</button></div>
+      <label>指定一个本机文本文件<input id="agencyTextPath" placeholder="C:\你的文件夹\读书笔记.md" /></label>
+      <button id="btnAgencyRead" class="btn">只读这份文本</button>
+      <p id="agencyReadResult" class="agency-read-result hint"></p>
+      <details class="agency-audit"><summary>看看她实际做过什么</summary><div id="agencyAudit"></div></details>
+      <p class="hint">聊天可说“看看窗口：窗口标题”“读一下文件：C:\…\笔记.md”“照料数字花园”“暂停电脑操作”“恢复电脑操作”。读取窗口和文本会交给现有模型服务理解；不读取登录、支付、密码或即时通讯窗口。暂停阻止后续新操作，已经发出的请求可能仍需完成。</p>
+    </section>
+    <section class="card">
+      <h3>记忆设置</h3>
+      <label class="check"><input type="checkbox" id="cfgAutoExtract" /> 自动从对话中提取记忆</label>
+      <label class="check"><input type="checkbox" id="cfgLlmExtract" /> 用模型做记忆提取（更准，多一次调用）</label>
+      <label class="check"><input type="checkbox" id="cfgShowMemUsed" /> 回复里显示用到了哪些记忆</label>
+      <div class="row gap">
+        <button id="btnPurge" class="btn">清理已删除记忆</button>
+        <a class="btn" href="/api/export" download>导出全部数据</a>
+        <a class="btn" href="/api/journal/history" target="_blank" rel="noopener">查看她的完整本子历史</a>
+        <button id="btnClearChat" class="btn danger">清空聊天记录</button>
+      </div>
+      <div class="hint">记忆只存在你本机的 data/app.db 里；随时可在这里逐条删除。</div>
+    </section>
+
+    <section class="card">
+      <h3>运行状态</h3>
+      <pre id="statusBox" class="status"></pre>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="viewChat">聊天</button>
+    <button class="tab" data-view="viewTogether">在一起</button>
+    <button class="tab" data-view="viewMemory">记忆</button>
+    <button class="tab" data-view="viewReminder">约定</button>
+    <button class="tab" data-view="viewSetting">设置</button>
+  </nav>
+</div>
+<div id="toast" class="toast" hidden></div>
+<dialog class="math-dialog" id="mathDialog" aria-labelledby="mathTitle">
+  <form method="dialog" class="math-dialog-head"><h2 id="mathTitle">高数符号演算</h2><button class="quiet-button" value="close" aria-label="关闭">关闭</button></form>
+  <div class="math-dialog-body">
+    <label>运算<select id="mathOperation"><option value="differentiate">求导</option><option value="integrate">不定积分</option><option value="definite">定积分</option><option value="limit">求极限</option><option value="solve">解方程</option><option value="series">泰勒展开</option><option value="simplify">化简</option></select></label>
+    <label>表达式<input id="mathExpression" maxlength="220" autocomplete="off" placeholder="例：x**2*sin(x)，乘方可写 x^2"></label>
+    <div class="math-fields"><label>变量<select id="mathVariable"><option>x</option><option>y</option><option>z</option><option>t</option><option>u</option><option>v</option><option>theta</option></select></label><label id="mathOrderWrap">阶数<input id="mathOrder" type="number" min="1" max="8" value="1"></label></div>
+    <label id="mathTargetWrap" hidden>趋近点 / 展开点<input id="mathTarget" value="0" maxlength="220"></label>
+    <div id="mathBounds" class="math-fields" hidden><label>下限<input id="mathLower" maxlength="220" value="0"></label><label>上限<input id="mathUpper" maxlength="220" value="1"></label></div>
+    <button type="button" id="btnCalculateMath" class="send">精确计算</button>
+    <pre id="mathResult" class="math-result" hidden aria-live="polite"></pre>
+    <button type="button" id="btnExplainMath" class="quiet-button" hidden>请可乐讲解并检查</button>
+    <p class="math-note">本地符号计算用于核对结果，不能代替证明；表达式不会进入聊天记录。</p>
+  </div>
+</dialog>
+<link rel="stylesheet" href="/web-safety.css" />
+<script src="/app.js"></script>
+<link rel="stylesheet" href="/mobile-link.css" />
+<script src="/mobile-link.js"></script>
+<script src="/web-safety.js"></script>
+<script src="/companion.js"></script>
+<link rel="stylesheet" href="/file-math.css" />
+<script src="/file-math.js"></script>
+<script src="/call-preferences.js"></script>
+<script src="/voice-endpoint.js"></script>
+<script src="/voice-chat.js"></script>
+<script src="/experience.js"></script>
+<script src="/agency.js"></script>
+<script src="/language.js"></script>
+<script src="/inner-life.js"></script>
+<script src="/leisure.js"></script>
+<script src="/cozy-room.js"></script>
+<link rel="stylesheet" href="/chat-comfort.css" />
+<link rel="stylesheet" href="/warm-details.css" />
+<script src="/chat-ui.js"></script>
+<script src="/chat-comfort.js"></script>
+<script src="/self-life.js"></script>
+<script src="/mind.js"></script>
+<script src="/together.js"></script>
+<script src="/video-library.js"></script>
+<script src="/creative.js"></script>
+<script src="/video-call.js"></script>
+<script src="/call-comfort.js"></script>
+<script src="/voice-tools.js"></script>
+<script src="/voice-comfort.js"></script>
+<script type="module" src="/avatar-host.js"></script>
+</body>
+</html>

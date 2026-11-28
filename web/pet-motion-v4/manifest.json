@@ -1,0 +1,109 @@
+{
+  "version": 4,
+  "width": 288,
+  "height": 400,
+  "columns": 8,
+  "clips": {
+    "idle": {
+      "duration": 5,
+      "frames": 120,
+      "loop": true
+    },
+    "walk": {
+      "duration": 1.25,
+      "frames": 60,
+      "loop": true
+    },
+    "turn": {
+      "duration": 0.8,
+      "frames": 40
+    },
+    "wave": {
+      "duration": 2.8,
+      "frames": 100
+    },
+    "stretch": {
+      "duration": 3.8,
+      "frames": 120
+    },
+    "look": {
+      "duration": 3.4,
+      "frames": 100
+    },
+    "happy": {
+      "duration": 3,
+      "frames": 100
+    },
+    "yawn": {
+      "duration": 3.8,
+      "frames": 120
+    },
+    "nod": {
+      "duration": 2.6,
+      "frames": 90
+    },
+    "hair": {
+      "duration": 3.6,
+      "frames": 110
+    },
+    "heart": {
+      "duration": 3.4,
+      "frames": 110
+    },
+    "sitdown": {
+      "duration": 1.8,
+      "frames": 80
+    },
+    "sit": {
+      "duration": 5,
+      "frames": 120,
+      "loop": true
+    },
+    "standup": {
+      "duration": 1.8,
+      "frames": 80
+    },
+    "listen": {
+      "duration": 3.8,
+      "frames": 110
+    },
+    "ponder": {
+      "duration": 4.2,
+      "frames": 120
+    },
+    "explain": {
+      "duration": 4,
+      "frames": 120
+    },
+    "read": {
+      "duration": 5.6,
+      "frames": 150
+    },
+    "reassure": {
+      "duration": 4.4,
+      "frames": 130
+    },
+    "sway": {
+      "duration": 5.2,
+      "frames": 150
+    },
+    "greet": {
+      "duration": 3.8,
+      "frames": 120
+    },
+    "settle": {
+      "duration": 5.8,
+      "frames": 160
+    },
+    "breeze": {
+      "duration": 5.2,
+      "frames": 140
+    },
+    "shoulder": {
+      "duration": 4.6,
+      "frames": 130
+    }
+  },
+  "source": "pixiv VRM1_Constraint_Twist_Sample, modified under VRM Public License 1.0",
+  "renderer": "three 0.180 + three-vrm 3.5.5"
+}

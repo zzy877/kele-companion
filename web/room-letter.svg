@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="none">
+  <ellipse cx="120" cy="199" rx="79" ry="9" fill="currentColor" opacity=".05"/>
+  <path class="room-art-haze" d="M35 161V90a85 85 0 0 1 170 0v71Z"/>
+  <circle class="room-art-surface" cx="174" cy="47" r="18" opacity=".7"/>
+  <path class="room-art-paper" d="m38 122 121-19 16 86-121 19Z"/>
+  <path class="room-art-surface" d="m43 127 110-17 14 73-110 17Z"/>
+  <path d="m62 147 38-6M65 154l30-5M68 175l48-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".17"/>
+  <path class="room-art-petal" d="M108 159c-13-10-22 9 3 15 22-14 8-29-3-15Z" opacity=".8"/>
+  <path class="room-art-ink" d="M160 183c-2-33-1-67 13-103M161 168c14-23 22-40 21-61M159 156c-9-29-15-43-23-58" stroke-width="2.7" stroke-linecap="round"/>
+  <path class="room-art-leaf" d="M160 155c-19-2-33-20-34-36 19 3 28 16 34 36ZM165 140c22-1 32-18 30-30-20 4-27 14-30 30Z" opacity=".9"/>
+  <path class="room-art-petal" d="M172 83c-16-6-21-21-12-32 7 0 11 8 14 13 3-9 12-16 18-13 9 11 1 25-20 32Z"/>
+  <path class="room-art-petal" d="M137 102c-18-2-27-14-22-26 7-3 12 4 16 8 1-9 7-17 15-16 13 6 11 22-9 34Z" opacity=".82"/>
+  <path class="room-art-petal" d="M182 112c-15-7-18-19-12-27 6 0 9 6 12 11 4-7 11-11 16-8 6 10 0 20-16 24Z" opacity=".72"/>
+  <path class="room-art-paper" d="M139 173h46l-7 29h-33Z"/>
+  <path d="M145 177h33" stroke="currentColor" stroke-width="1.5" opacity=".13"/>
+  <path d="m43 70 2-5 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM201 155l1-4 2 4 4 2-4 1-2 4-1-4-4-1 4-2Z" fill="currentColor" opacity=".25"/>
+</svg>

@@ -1,0 +1,22 @@
+/* A quiet, coherent room; keep all user theme, type and accessibility choices. */
+.avatar-preview-stage{box-shadow:inset 0 1px 22px #fff6,inset 0 -24px 38px #84684412}.avatar-room-label{position:absolute;left:18px;right:18px;bottom:17px;text-align:center;font-size:8px;letter-spacing:.1em;color:#8d7c67;z-index:3;pointer-events:none}.avatar-room-plant{position:absolute;right:6%;bottom:9%;width:25px;height:32px;border-radius:3px 3px 9px 9px;background:linear-gradient(90deg,#ba9d84,#dbc0a3);z-index:1;pointer-events:none}.avatar-room-plant:before{content:'';position:absolute;bottom:25px;left:12px;width:2px;height:70px;background:#8b9a77;transform:rotate(7deg)}.avatar-room-plant i{position:absolute;width:24px;height:12px;background:#8d9e7c;border-radius:0 90% 0 90%;bottom:40px;left:-7px;transform:rotate(16deg)}.avatar-room-plant i:nth-child(2){bottom:58px;left:9px;transform:rotate(-50deg);background:#a7b393}.avatar-room-plant i:nth-child(3){bottom:73px;left:-4px;transform:rotate(26deg);background:#a0ad89}.avatar-room-plant i:nth-child(4){bottom:87px;left:11px;transform:rotate(-55deg);background:#b3bea0}.kele-avatar-dialog[data-framing=portrait] .avatar-room-plant{opacity:.45}.kele-avatar-dialog[data-scene=night] .avatar-room-label{color:#ede0cd}.kele-avatar-dialog[data-scene=night] .avatar-room-plant{filter:brightness(.8)}
+.conversation-pane{background:radial-gradient(ellipse at 10% 0,color-mix(in srgb,var(--room-rose) 6%,transparent),transparent 46%),var(--room-chat)}
+.chat-heading h1{letter-spacing:.05em}.chat-heading p{line-height:1.9}
+.messages{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 27%,transparent) transparent;scroll-padding:24px}
+.msg .bubble{box-shadow:0 3px 14px color-mix(in srgb,var(--text) 3%,transparent);border-color:color-mix(in srgb,var(--line) 76%,transparent)}
+.composer{box-shadow:0 5px 22px color-mix(in srgb,var(--text) 4%,transparent);transition:box-shadow .2s,border-color .2s}
+.composer:focus-within{box-shadow:0 0 0 3px var(--room-focus),0 5px 22px var(--room-shadow)}
+.avatar-card{position:relative;overflow:hidden}.avatar-card:after{content:'';position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:inherit;pointer-events:none}
+.kele-avatar-dialog{box-shadow:0 24px 90px #493e3429}.avatar-preview-stage{transition:background .6s}
+.avatar-wardrobe-controls select{transition:border-color .2s,box-shadow .2s}.avatar-wardrobe-controls select:hover{border-color:#b4bba6}
+.kele-avatar-dialog .avatar-actions button{transition:transform .16s,background .16s}.kele-avatar-dialog .avatar-actions button:hover{background:#e6e9dc;transform:translateY(-1px)}
+.kele-avatar-dialog .avatar-actions button:active{transform:translateY(0)}
+.video-tools{flex-wrap:wrap;gap:8px}.video-tools input{min-width:0;max-width:240px;flex:1 1 140px}.video-segment{border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);padding-left:14px}
+.leisure-art{transition:border-color .2s}.leisure-art:hover{border-color:var(--accent)}
+body[data-theme=night] .kele-avatar-dialog{background:#28303b;color:#e7dfd5;border-color:#46505c}
+body[data-theme=night] .avatar-wardrobe-head h2,body[data-theme=night] .avatar-wardrobe-controls>label{color:#dfd3c5}
+body[data-theme=night] .avatar-wardrobe-note,body[data-theme=night] .avatar-render-note{color:#c4b7a7}
+body[data-theme=night] .avatar-wardrobe-controls select{background:#333e48;color:#e9e0d6;border-color:#52606b}
+body[data-theme=night] .kele-avatar-dialog .avatar-actions button{background:#37463f;color:#d7e0cc;border-color:#516252}
+@media(max-width:600px){.messages{scroll-padding:16px}.avatar-card:after{inset:5px}.video-tools>button{min-height:36px}.kele-avatar-dialog .avatar-actions button{flex:1 0 29%}.chat-heading{align-items:flex-start;gap:10px}.chat-heading h1{font-size:22px;letter-spacing:.02em}.chat-heading-actions{max-width:40%;gap:5px}.chat-heading-actions>.quiet-button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.composer,.avatar-preview-stage,.avatar-wardrobe-controls select,.kele-avatar-dialog .avatar-actions button,.leisure-art{transition:none}.kele-avatar-dialog .avatar-actions button:hover{transform:none}}

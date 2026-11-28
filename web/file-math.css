@@ -1,0 +1,18 @@
+.composer-advanced-tools{display:flex;align-items:center;gap:9px}
+.composer-advanced-tools button{padding:3px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+.composer-advanced-tools #btnOpenMathTool{color:var(--accent)}
+.study-file-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 7px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:11px;color:var(--muted)}
+.study-file-preview strong{max-width:min(42vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.study-file-preview button{margin-left:auto;border:0;background:none;color:var(--accent);font:inherit;cursor:pointer}
+.math-dialog{width:min(540px,calc(100vw - 28px));max-height:min(760px,calc(100dvh - 28px));padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);box-shadow:0 20px 80px #0006}
+.math-dialog::backdrop{background:#14101ca8;backdrop-filter:blur(3px)}
+.math-dialog-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;margin:0;padding:17px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.math-dialog-head h2{margin:0;font-size:18px}
+.math-dialog-body{display:grid;gap:13px;padding:19px 20px 22px;overflow:auto}
+.math-dialog-body label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.math-dialog-body input,.math-dialog-body select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font:inherit;font-size:14px}
+.math-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.math-dialog-body>.send{justify-self:start}
+.math-result{max-height:190px;overflow:auto;margin:0;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:13px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.math-note{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:600px){.composer-advanced-tools{gap:8px}.composer-advanced-tools button{font-size:10px}.math-dialog-body{padding:15px}.study-file-preview strong{max-width:52vw}}

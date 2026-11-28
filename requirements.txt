@@ -1,0 +1,8 @@
+# Python 3.12 recommended. Install packages from their official package index.
+sympy==1.14.0
+mpmath==1.3.0
+pypdf==6.21.1
+edge-tts>=7.2.0,<8
+opencv-python>=4.10,<5
+websocket-client>=1.8,<2
+yt-dlp>=2026.10.1

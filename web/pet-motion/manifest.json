@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "width": 210,
+  "height": 380,
+  "columns": 8,
+  "clips": {
+    "idle": {
+      "frames": 64,
+      "duration": 4.8,
+      "loop": true
+    },
+    "walk": {
+      "frames": 36,
+      "duration": 1.2,
+      "loop": true
+    },
+    "turn": {
+      "frames": 24,
+      "duration": 0.65
+    },
+    "wave": {
+      "frames": 60,
+      "duration": 2
+    },
+    "stretch": {
+      "frames": 84,
+      "duration": 3.2
+    },
+    "look": {
+      "frames": 72,
+      "duration": 2.8
+    },
+    "happy": {
+      "frames": 60,
+      "duration": 2.2
+    },
+    "yawn": {
+      "frames": 72,
+      "duration": 3
+    },
+    "sitdown": {
+      "frames": 36,
+      "duration": 1.15
+    },
+    "sit": {
+      "frames": 64,
+      "duration": 4.8,
+      "loop": true
+    },
+    "standup": {
+      "frames": 36,
+      "duration": 1.15
+    }
+  }
+}

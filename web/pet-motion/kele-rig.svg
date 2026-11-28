@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="90 15 420 760" width="210" height="380">
+<title>可乐 · 柔光动作形象</title><defs>
+<linearGradient id="hair" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#795744"/><stop offset=".4" stop-color="#594033"/><stop offset="1" stop-color="#362923"/></linearGradient>
+<linearGradient id="knit" x1=".05" y1=".1" x2=".9" y2=".85"><stop stop-color="#fff5e7"/><stop offset=".55" stop-color="#f1e1ca"/><stop offset="1" stop-color="#d7c1a4"/></linearGradient>
+<linearGradient id="skin" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#fff0e1"/><stop offset=".6" stop-color="#f7d8bf"/><stop offset="1" stop-color="#e9bfa5"/></linearGradient>
+<linearGradient id="pants" gradientUnits="userSpaceOnUse" x1="235" y1="493" x2="375" y2="745"><stop stop-color="#afb7a4"/><stop offset=".5" stop-color="#8d9c8a"/><stop offset="1" stop-color="#6e8376"/></linearGradient>
+<linearGradient id="shoe" x2=".3" y2="1"><stop stop-color="#f5e6d2"/><stop offset="1" stop-color="#cab394"/></linearGradient>
+<linearGradient id="iris" x2="0" y2="1"><stop stop-color="#3f3029"/><stop offset=".7" stop-color="#956d46"/><stop offset="1" stop-color="#c99b60"/></linearGradient>
+<radialGradient id="cheek"><stop stop-color="#e4978b" stop-opacity=".28"/><stop offset="1" stop-color="#e4978b" stop-opacity="0"/></radialGradient>
+<pattern id="ribs" width="9" height="14" patternUnits="userSpaceOnUse"><path d="M4 0v14" stroke="#bba285" opacity=".24" stroke-width="1"/></pattern>
+</defs>
+<g id="rig" stroke="#725947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g id="hair-back"><path d="M200 279C167 228 155 171 184 115C216 55 320 47 373 82C427 117 446 206 412 283L432 348Q446 365 429 385L448 398Q413 412 390 391L385 418Q352 406 340 376H246Q211 420 181 400L171 416Q149 390 167 360L153 367Q157 343 181 328Z" fill="url(#hair)"/></g>
+<g id="leg-left"></g><g id="leg-right"></g>
+<g id="upper">
+<path d="M270 283L267 340Q300 367 334 339L328 282Z" fill="url(#skin)"/>
+<path d="M265 323Q242 324 225 341L226 403L218 503Q299 532 383 502L374 404L376 342Q359 326 334 323Q303 347 265 323Z" fill="url(#knit)"/>
+<path d="M265 323Q274 352 302 351Q326 353 335 323L349 332Q338 371 301 371Q263 370 250 331Z" fill="#e9d5ba"/>
+<path d="M268 334Q274 356 302 357Q327 357 334 333M255 331l7 17M248 337l8 19M342 339l-8 17M350 345l-8 17" fill="none" stroke="#c2aa8c" stroke-width="1.4"/>
+<path d="M219 484v19Q299 531 383 502v-21Q301 507 219 484Z" fill="url(#ribs)" stroke="none"/>
+<path d="M232 478Q299 497 370 478M236 391Q231 422 237 444M365 390Q371 425 364 446" fill="none" stroke="#c6ae90" opacity=".6" stroke-width="1.5"/>
+<path d="M248 382Q263 396 275 383M246 387Q260 400 273 389M319 440Q332 450 346 440" fill="none" stroke="#fff9ef" opacity=".55"/>
+<g transform="translate(339 402)" stroke="#9eac8d" stroke-width="1.4"><path d="M0 9V-3M0 3Q-12-5-8-10Q0-12 0 3M0 0Q8-13 12-7Q12 0 0 0" fill="#b7c0a1"/><circle cy="-6" r="2" fill="#e8d4a4" stroke="none"/></g>
+<g id="arm-left"></g>
+<g id="head"><path d="M211 231Q194 218 199 251Q202 273 220 270M383 229Q400 217 400 245Q398 267 381 269" fill="url(#skin)"/>
+ <path d="M209 186Q211 140 296 134Q378 134 389 191L384 254Q377 296 333 314Q300 329 267 313Q221 293 214 255Z" fill="url(#skin)"/>
+ <ellipse cx="242" cy="270" rx="25" ry="16" fill="url(#cheek)" stroke="none"/><ellipse cx="361" cy="270" rx="24" ry="16" fill="url(#cheek)" stroke="none"/>
+ <path d="M235 220Q251 211 270 219M329 218Q347 209 363 217" fill="none" stroke="#725040" stroke-width="2.8"/>
+ <g id="eyes"><g id="gaze">
+ <path d="M233 239Q251 225 273 240Q259 257 244 251Z" fill="#fff7eb"/>
+ <path d="M327 239Q345 224 366 237Q354 253 339 252Z" fill="#fff7eb"/>
+ <ellipse cx="255" cy="240" rx="8.5" ry="11" fill="url(#iris)" stroke-width="1.5"/><ellipse cx="345" cy="238" rx="8.5" ry="11" fill="url(#iris)" stroke-width="1.5"/>
+ <ellipse cx="255" cy="242" rx="4" ry="7" fill="#392c27" stroke="none"/><ellipse cx="345" cy="241" rx="4" ry="7" fill="#392c27" stroke="none"/>
+ <circle cx="251" cy="235" r="3.5" fill="#fff9ed" stroke="none"/><circle cx="341" cy="233" r="3.5" fill="#fff9ed" stroke="none"/>
+ <path d="M232 238Q251 224 273 238M327 237Q347 223 367 236M233 237l-4-3M366 234l4-4" fill="none" stroke="#503b30" stroke-width="3"/>
+ </g>
+ </g><path d="M300 250l-4 16q4 4 9 1" fill="none" stroke="#c7957c" stroke-width="1.5"/>
+ <g id="mouth"><path d="M283 286Q300 300 317 283Q303 290 283 286Z" fill="#c48173" stroke="#a9665c" stroke-width="1.3"/>
+ <path d="M288 287Q302 291 312 285" fill="none" stroke="#fff0df" stroke-width="2"/>
+ </g><!-- Soft fringe, several flipped loose locks. -->
+ <path d="M190 212Q166 171 195 123Q225 71 304 84Q379 78 401 142Q417 181 391 235L380 220Q372 188 347 165Q356 190 366 195Q330 191 303 159Q313 182 315 186Q274 176 264 152Q241 199 208 210L217 178Q202 198 190 212Z" fill="url(#hair)"/>
+ <path d="M202 119Q231 95 268 99M193 144Q185 170 191 186M321 104Q366 111 380 149M209 300Q218 337 208 355Q232 346 229 323M382 291Q370 325 385 342Q373 347 366 337M190 337Q175 361 184 382" fill="none" stroke="#9b7560" stroke-width="2" opacity=".45"/>
+ <path d="M287 86Q281 68 294 60M307 86Q325 63 340 70" fill="none" stroke="#4d372b" stroke-width="3.5"/>
+ <path class="star" d="m387 260 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f7d690" stroke="#bc924f" stroke-width="1.2"/>
+ 
+
+<path d="M212 131Q236 104 270 108M219 124Q244 104 268 105M331 117Q360 127 374 153M183 342Q174 365 182 379M386 306Q378 323 384 333" fill="none" stroke="#c59d7b" opacity=".28" stroke-width="1.7"/>
+<path d="M222 209Q227 203 233 202M372 202l7 8" fill="none" stroke="#ffe9cc" opacity=".4"/>
+</g><g id="arm-right"></g></g></g></svg>

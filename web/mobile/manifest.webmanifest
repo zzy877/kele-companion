@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "可乐 · 随身的小日常",
+  "short_name": "可乐",
+  "description": "和原来的可乐继续聊天，共享电脑上的记忆。需连接电脑。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "prefer_related_applications": false,
+  "categories": ["social", "lifestyle"],
+  "background_color": "#f5e9e4",
+  "theme_color": "#f5e9e4",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

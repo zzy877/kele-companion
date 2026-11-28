@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>可乐形象准备</title>
+<style>html,body{margin:0;background:#f4ede7}canvas{display:block}#note{position:absolute;top:20px;left:20px;font:16px sans-serif;color:#806b60}</style>
+<script type="importmap">{"imports":{"three":"/avatar3d/vendor/three.module.js"}}</script>
+<div id="note">正在准备形象…</div><script type="module">
+import * as THREE from 'three';import{GLTFLoader}from'/avatar3d/vendor/GLTFLoader.js';import{VRMLoaderPlugin,VRMUtils}from'/avatar3d/vendor/three-vrm.module.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(700,850);r.setPixelRatio(1);r.setClearColor('#f4ede7');r.outputColorSpace=THREE.SRGBColorSpace;document.body.append(r.domElement);
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff8ed,0x8493a9,2.5));let l=new THREE.DirectionalLight(0xffecdb,2.5);l.position.set(-2,3,4);scene.add(l);
+const loader=new GLTFLoader();loader.register(parser=>new VRMLoaderPlugin(parser));
+try{const gltf=await loader.loadAsync('/avatar3d/'+(new URLSearchParams(location.search).get('model')||'seed')+'.vrm');const vrm=gltf.userData.vrm;scene.add(vrm.scene);VRMUtils.rotateVRM0(vrm);
+for(const [name,z]of[['leftUpperArm',-1.15],['rightUpperArm',1.15]])vrm.humanoid.getNormalizedBoneNode(name).rotation.z=z;
+for(let i=0;i<30;i++){vrm.scene.updateMatrixWorld(true);vrm.update(.016)}const box=new THREE.Box3().setFromObject(vrm.scene),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+const camera=new THREE.PerspectiveCamera(28,700/850,.01,100);camera.position.set(0,center.y+.05,size.y*2.15);camera.lookAt(0,center.y,0);r.render(scene,camera);
+window.vrm=vrm;window.ready=true;document.getElementById('note').textContent='';window.probe={height:size.y,bones:Object.keys(vrm.humanoid.normalizedHumanBones),expressions:vrm.expressionManager.expressionMap};
+}catch(error){window.failure=error.message;document.getElementById('note').textContent=error.message;console.error(error)}
+</script>

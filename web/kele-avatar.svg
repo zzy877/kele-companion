@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 680" role="img" aria-labelledby="name desc">
+<title id="name">可乐的小星星形象</title><desc id="desc">深棕色微翘头发，宽松奶油毛衣，宽松长裤，盘腿坐着，戴着小星星耳钉的可乐。</desc>
+<defs>
+ <linearGradient id="hair" x2=".8" y2="1"><stop stop-color="#73503f"/><stop offset=".6" stop-color="#453026"/><stop offset="1" stop-color="#34251f"/></linearGradient>
+ <linearGradient id="knit" x2=".6" y2="1"><stop stop-color="#fff3df"/><stop offset="1" stop-color="#dbc8b0"/></linearGradient>
+ <linearGradient id="skin" x2=".6" y2="1"><stop stop-color="#ffebdb"/><stop offset="1" stop-color="#efc4ac"/></linearGradient>
+ <linearGradient id="pants" x2=".3" y2="1"><stop stop-color="#a4aea0"/><stop offset="1" stop-color="#697b70"/></linearGradient>
+ <radialGradient id="cheek"><stop stop-color="#da8c7f" stop-opacity=".4"/><stop offset="1" stop-color="#da8c7f" stop-opacity="0"/></radialGradient>
+ <pattern id="ribs" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M5 0v10" stroke="#c4ac91" opacity=".18" fill="none"/></pattern>
+ <style>
+ .body{transform-origin:300px 430px;animation:breathe 5s ease-in-out infinite}
+ .eyes{transform-origin:300px 243px;animation:blink 6.7s infinite}
+ .star{transform-origin:387px 268px;animation:shine 4.5s ease-in-out infinite}
+ @keyframes breathe{50%{transform:translateY(-2px) rotate(.3deg)}}
+ @keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.08)}}
+ @keyframes shine{50%{filter:drop-shadow(0 0 4px #ffdc8e);opacity:.8}}
+ @media(prefers-reduced-motion:reduce){.body,.eyes,.star{animation:none}}
+ </style>
+</defs>
+<g stroke="#594437" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Hair behind the shoulders; deliberately soft, asymmetric ends. -->
+ <g class="body">
+ <path d="M200 279C167 228 155 171 184 115C216 55 320 47 373 82C427 117 446 206 412 283L432 348Q446 365 429 385L448 398Q413 412 390 391L385 418Q352 406 340 376H246Q211 420 181 400L171 416Q149 390 167 360L153 367Q157 343 181 328Z" fill="url(#hair)"/>
+ <!-- Relaxed crossed legs. -->
+ <path d="M238 457Q213 443 160 473Q83 494 101 554Q129 594 243 604L336 610Q366 595 336 565L246 532L314 492Z" fill="url(#pants)"/>
+ <path d="M350 457Q389 448 444 482Q505 509 487 551Q460 585 351 602L253 611Q223 591 252 566L353 529L283 492Z" fill="url(#pants)"/>
+ <path d="M148 526Q198 558 243 565M447 522Q392 560 350 566M283 490Q266 507 252 518M340 488Q362 505 371 522" fill="none" stroke="#617166" opacity=".6"/>
+ <path d="M237 590Q209 583 183 589Q166 596 175 610Q209 628 260 619L283 607Z" fill="url(#skin)"/>
+ <path d="M335 591Q363 581 392 591Q411 599 397 615Q366 626 313 619L291 607Z" fill="url(#skin)"/>
+ <!-- Neck and roomy sweater. -->
+ <path d="M270 283L267 340Q300 367 334 339L328 282Z" fill="url(#skin)"/>
+ <path d="M265 323Q244 320 218 335Q191 350 182 389L174 464Q187 488 214 481L213 500Q298 534 386 500L384 480Q417 490 427 463L420 386Q415 349 378 336L333 322Q303 347 265 323Z" fill="url(#knit)"/>
+ <path d="M265 323Q274 352 302 351Q326 353 335 323L349 332Q338 371 301 371Q263 370 250 331Z" fill="#e5d1b8"/>
+ <path d="M268 334Q274 356 302 357Q327 357 334 333M255 331l7 17M248 337l8 19M342 339l-8 17M350 345l-8 17" fill="none" stroke="#bca58c" stroke-width="1.7"/>
+ <path d="M222 374Q223 426 213 455M378 374Q376 425 388 455M229 471Q299 490 372 470" fill="none" stroke="#bca58c" opacity=".7"/>
+ <path d="M214 477v23Q299 529 386 500v-25Q301 506 214 477Z" fill="url(#ribs)" stroke="none"/>
+ <!-- Hands are partly covered by long sleeves. -->
+ <path d="M184 463Q177 479 181 488Q202 507 225 503Q236 499 225 487L211 479Q222 480 223 474Q214 463 202 461Z" fill="url(#skin)"/>
+ <path d="M409 462Q425 477 417 489Q395 507 373 502Q362 498 374 487L387 480Q376 481 376 474Q387 461 398 460Z" fill="url(#skin)"/>
+ <path d="M175 447L172 470Q195 487 219 481L222 457Z" fill="#e9d7bf"/>
+ <path d="M383 457L387 481Q413 487 429 469L426 446Z" fill="#e9d7bf"/>
+ <path d="M180 452l-1 19M190 457l-1 20M201 459v20M212 462v15M391 463l4 14M402 458l4 20M412 456l4 17M422 451l3 18" fill="none" stroke="#c3ac90" stroke-width="1.5"/>
+ <!-- Face and ears. -->
+ <path d="M211 231Q194 218 199 251Q202 273 220 270M383 229Q400 217 400 245Q398 267 381 269" fill="url(#skin)"/>
+ <path d="M209 186Q211 140 296 134Q378 134 389 191L384 254Q377 296 333 314Q300 329 267 313Q221 293 214 255Z" fill="url(#skin)"/>
+ <ellipse cx="242" cy="270" rx="29" ry="19" fill="url(#cheek)" stroke="none"/><ellipse cx="361" cy="270" rx="27" ry="18" fill="url(#cheek)" stroke="none"/>
+ <path d="M235 220Q251 211 270 219M329 218Q347 209 363 217" fill="none" stroke="#725040" stroke-width="3.7"/>
+ <g class="eyes">
+ <path d="M233 239Q251 225 273 240Q259 257 244 251Z" fill="#fffcf6"/>
+ <path d="M327 239Q345 224 366 237Q354 253 339 252Z" fill="#fffcf6"/>
+ <ellipse cx="255" cy="240" rx="8.5" ry="11" fill="#72513b" stroke-width="1.5"/><ellipse cx="345" cy="238" rx="8.5" ry="11" fill="#72513b" stroke-width="1.5"/>
+ <ellipse cx="255" cy="242" rx="4" ry="7" fill="#392c27" stroke="none"/><ellipse cx="345" cy="241" rx="4" ry="7" fill="#392c27" stroke="none"/>
+ <circle cx="251" cy="235" r="3.5" fill="#fff9ed" stroke="none"/><circle cx="341" cy="233" r="3.5" fill="#fff9ed" stroke="none"/>
+ <path d="M232 238Q251 224 273 238M327 237Q347 223 367 236M233 237l-4-3M366 234l4-4" fill="none" stroke="#503b30" stroke-width="3"/>
+ </g>
+ <path d="M300 250l-4 16q4 4 9 1" fill="none" stroke="#c7957c" stroke-width="1.5"/>
+ <path d="M283 286Q300 300 317 283Q303 290 283 286Z" fill="#c48173" stroke="#a9665c" stroke-width="1.3"/>
+ <path d="M288 287Q302 291 312 285" fill="none" stroke="#fff0df" stroke-width="2"/>
+ <!-- Soft fringe, several flipped loose locks. -->
+ <path d="M190 212Q166 171 195 123Q225 71 304 84Q379 78 401 142Q417 181 391 235L380 220Q372 188 347 165Q356 190 366 195Q330 191 303 159Q313 182 315 186Q274 176 264 152Q241 199 208 210L217 178Q202 198 190 212Z" fill="url(#hair)"/>
+ <path d="M202 119Q231 95 268 99M193 144Q185 170 191 186M321 104Q366 111 380 149M209 300Q218 337 208 355Q232 346 229 323M382 291Q370 325 385 342Q373 347 366 337M190 337Q175 361 184 382" fill="none" stroke="#9b7560" stroke-width="2" opacity=".45"/>
+ <path d="M287 86Q281 68 294 60M307 86Q325 63 340 70" fill="none" stroke="#4d372b" stroke-width="3.5"/>
+ <path class="star" d="m387 260 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f7d690" stroke="#bc924f" stroke-width="1.2"/>
+ </g>
+</g>
+</svg>

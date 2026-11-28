@@ -1,0 +1,10 @@
+#!/bin/sh
+# Scan every indexed file, rather than just changed lines.
+if command -v python >/dev/null 2>&1; then
+  exec python tools/check_release.py --staged
+elif command -v py >/dev/null 2>&1; then
+  exec py -3 tools/check_release.py --staged
+else
+  echo "Python is required for the local privacy check. Commit stopped."
+  exit 1
+fi

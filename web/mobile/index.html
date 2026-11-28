@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5e9e4"><meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="可乐"><title>可乐 · 随身的小日常</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="把和可乐的小日常带在身边。连接家里的电脑，继续同一段聊天和记忆。">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/mobile.css"><script src="/mobile.js" defer></script>
+</head>
+<body>
+<main class="room">
+  <header><img class="avatar" src="/portrait.png" alt="可乐"><div class="who"><h1>可乐 <span class="presence" aria-hidden="true"></span></h1><p id="connection" role="status">正在连接我们的小日常…</p></div><button id="refresh" type="button" title="刷新聊天">刷新</button><button id="openSettings" type="button" aria-label="使用指南与阅读设置">更多</button></header>
+  <div id="networkBanner" class="network-banner" role="status" hidden><span id="networkText"></span><button id="retryConnection" type="button">重连</button></div>
+  <aside id="appBanner" class="app-banner" aria-label="添加可乐到手机桌面"><img src="/icon-192.png" width="38" height="38" alt=""><div><strong>让可乐住进手机桌面</strong><p>点图标就能来聊天，不用再找网址</p></div><button id="appInstall" type="button">放到桌面</button></aside>
+  <section id="pairPanel" class="pair" hidden>
+    <span class="eyebrow">KELE, WITH YOU</span><h2>把我们的小日常，<br>带在身边。</h2><p>还是原来的可乐，和同一本记忆。<br>先在电脑聊天页点「手机连接」，生成配对码。</p>
+    <form id="pairForm"><label for="pairCode">电脑上的一次性配对码</label><input id="pairCode" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required><label for="phoneLabel">这台设备的名字</label><input id="phoneLabel" maxlength="40" value="我的手机" autocomplete="off"><button type="submit" id="pairButton">和可乐连接</button></form>
+    <ol class="pair-steps"><li>手机和电脑连接同一个 Wi-Fi</li><li>电脑右上角「手机连接」生成配对码</li><li>连接后，在「更多」中添加主屏幕入口</li></ol>
+    <p class="small">电脑上的可乐需保持运行。配对后，聊天会同步到电脑。公网或手机流量连接需要另行配置安全连接。</p>
+  </section>
+  <section id="chatPanel" class="chat" hidden>
+    <div class="welcome"><span class="eyebrow">OUR LITTLE CORNER</span><p>不管在哪儿，想说的话都可以留在这里。</p><span class="sync-chip">同一段记忆 · 同一个可乐</span></div>
+    <div id="messages" class="messages" role="log" aria-label="和可乐的聊天"></div>
+    <div id="typing" class="typing" hidden role="status">可乐正在接你的话<span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <button id="latest" class="latest" hidden>回到最新 ↓</button>
+    <form id="composer" class="composer"><label class="sr-only" for="input">给可乐的消息</label><textarea id="input" maxlength="4000" rows="1" placeholder="今天，有什么想和我说的？" enterkeyhint="send"></textarea><button id="send" type="submit" disabled>发送</button><button id="stop" type="button" hidden>停止</button></form>
+    <p class="foot"><span id="characterCount" hidden aria-live="polite"></span>同一个可乐 · 聊天与记忆同步 · 当前为文字聊天</p>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+</main>
+<dialog id="settings" class="settings" aria-labelledby="settingsTitle">
+  <div class="sheet-head"><div><span class="eyebrow">MAKE YOURSELF AT HOME</span><h2 id="settingsTitle">我们的小角落</h2></div><button id="closeSettings" type="button" aria-label="关闭设置">关闭</button></div>
+  <section class="setting-block"><h3>舒服一点，慢慢聊</h3><label for="theme">界面颜色</label><select id="theme"><option value="auto">跟随系统</option><option value="light">暖杏日光</option><option value="dark">晚安玫瑰</option></select><label for="fontSize">聊天文字</label><select id="fontSize"><option value="normal">标准</option><option value="large">大一些</option></select><label class="check-option"><input id="enterSend" type="checkbox" checked>回车发送消息</label><p class="small">关闭后，回车只换行，点发送按钮发出。中文输入法选词不会误发送。</p><p class="small">仅在这台设备保存界面偏好；聊天内容与配对码不会存入网页本地存储。</p></section>
+  <section class="setting-block"><h3>把可乐放在手机主屏幕</h3><p id="appMode" class="small"></p><button id="install" type="button" hidden>安装可乐</button><p id="installGuide" class="small"></p><ol id="androidInstallSteps" class="install-steps"><li>点浏览器右上角菜单「⋮」或底部菜单。</li><li>选择「安装应用」或「添加到主屏幕」。名称保持「可乐」，再确认添加。</li><li>回到手机桌面，点可乐图标打开。支持安装的浏览器会使用独立窗口。</li></ol><p id="installHint" class="small" role="status"></p><details><summary>菜单里没有安装选项？</summary><p class="small">请用已信任本机证书的 Chrome 或 Edge 打开这个地址，不要在聊天软件内置浏览器里安装。部分浏览器只支持桌面快捷方式，是否可独立窗口打开由浏览器决定。安装不会要求关闭手机安全保护，也不需要输入模型密钥。</p></details><p class="small">这是安装到桌面的网页应用，不是原生 APK。仍需连接运行可乐的电脑；离线时只显示重连页面，不能离线回复。当前不支持手机语音或手机视频。</p></section>
+  <section class="setting-block"><h3>连接状态</h3><p id="deviceState" class="small"></p><p id="diagnostic" class="small"></p><button id="diagnose" type="button">检查连接</button><details><summary>连不上时，按这里检查</summary><ol><li>电脑保持开机，可乐服务正在运行。</li><li>手机与电脑使用同一个 Wi-Fi；手机流量和外网未配置。</li><li>第一次使用，在电脑「手机连接」文件夹运行启用工具，并确认 Windows 管理员提示。</li><li>在手机上信任电脑导出的证书。电脑地址变化后，重新打开电脑「手机连接」中的地址。</li><li>校园网络可能隔离设备，可让电脑接入手机热点，再在电脑更新连接地址。</li></ol></details></section>
+  <section class="setting-block"><h3>安心相处</h3><div class="security-card"><strong>加密连接 · 配对后才可聊天</strong><p class="small">手机入口保留来源校验、请求限速和私有文件隔离。没有开通公网访问；配对设备可在电脑「手机连接」查看和移除。</p></div><label class="check-option"><input id="autoPrivacy" type="checkbox" checked>切到后台时遮住聊天</label><p class="small">回来后点一下继续。遮挡只是界面隐私保护，不是密码锁；系统最近任务截图是否遮挡取决于手机，不保证防截图。</p><button id="hideChat" type="button">暂时遮住聊天</button><p class="small">手机提供文字聊天和最近 120 条聊天记录，沿用原来的记忆与关系。手机入口不提供电脑控制、私有文件、摄像头或麦克风访问。</p><p class="small">退出只解除当前设备连接，不删除任何聊天或记忆。也可以在电脑「手机连接」中移除设备。</p><button id="leave" class="leave" type="button" hidden>退出这台设备</button></section>
+  <p class="sheet-foot">KELE · 随身的小日常</p>
+</dialog>
+<section id="privacyScreen" class="privacy-screen" hidden aria-labelledby="privacyTitle" tabindex="-1"><img src="/icon-192.png" width="72" height="72" alt="可乐"><span class="eyebrow">OUR LITTLE CORNER</span><h2 id="privacyTitle">把小日常，先收好。</h2><p>聊天暂时遮住了，想聊时再打开。</p><button id="revealChat" type="button">继续和可乐聊天</button><p class="small">点一下恢复，不会删除记录。这是遮挡页，不是密码锁。</p></section>
+</body></html>

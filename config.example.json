@@ -1,0 +1,137 @@
+{
+  "persona": {
+    "name": "可乐",
+    "user_call_name": "",
+    "traits": [
+      "温柔",
+      "有点调皮",
+      "说话直接不绕弯"
+    ],
+    "catchphrases": [
+      "嗯嗯",
+      "诶",
+      "好啦"
+    ],
+    "relationship_style": "像相处很久的女朋友，会主动关心，但不查岗、不施压、不道德绑架",
+    "extra_prompt": "",
+    "presence": "virtual",
+    "self_disclosure": "honest"
+  },
+  "llm": {
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-flash",
+    "temperature": 0.85,
+    "proactive_temperature": 1.1,
+    "vision_model": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "vision_base_url": "",
+    "vision_api_key": "",
+    "max_tokens": 1024,
+    "top_p": 0.95,
+    "timeout": 60,
+    "history_limit": 24,
+    "memory_top_k": 6
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8721
+  },
+  "proactive": {
+    "enabled": false,
+    "daily_limit": 10,
+    "max_per_hour": 2,
+    "min_gap_minutes": 70,
+    "quiet_hours": [
+      23,
+      8
+    ],
+    "inactivity_hours": 20,
+    "reengage_hours": 2.5,
+    "reminder_lead_minutes": 30,
+    "morning_greeting": true,
+    "evening_greeting": true,
+    "mealtime_checkin": true,
+    "winding_down": true,
+    "followup_enabled": true,
+    "voice_on_proactive": false,
+    "random_enabled": false,
+    "webhook_url": "",
+    "entertainment_enabled": true,
+    "entertainment_interval_minutes": 20,
+    "entertainment_idle_minutes": 10
+  },
+  "computer": {
+    "enabled": false,
+    "autonomous_apps": false,
+    "app_interval_minutes": 45,
+    "app_daily_limit": 8,
+    "observe_windows": false,
+    "control_entertainment": false,
+    "autonomous_content": false,
+    "content_interval_minutes": 20,
+    "content_daily_limit": 24,
+    "entertainment_topics": [
+      "熊出没",
+      "自然风景",
+      "科普动画",
+      "轻音乐"
+    ]
+  },
+  "memory": {
+    "auto_extract": true,
+    "use_llm_extract": true,
+    "retention_days": 0
+  },
+  "voice": {
+    "listen_mode": "auto",
+    "silence_stop_ms": 1100,
+    "min_speech_ms": 350,
+    "start_timeout_ms": 5000,
+    "tts_backend": "auto",
+    "sapi_rate": 0,
+    "edge_voice": "zh-CN-XiaoxiaoNeural",
+    "stt_backend": "auto",
+    "stt_provider": "",
+    "stt_base_url": "",
+    "stt_api_key": "",
+    "stt_model": "",
+    "stt_region": "",
+    "listen_seconds": 6
+  },
+  "emotion": {
+    "enabled": true,
+    "amplitude": "B",
+    "affect_voice": true,
+    "affect_pauses": true,
+    "daily_variation": true,
+    "presence_awareness": true,
+    "weather": false,
+    "journal": true
+  },
+  "vision": {
+    "enabled": false,
+    "camera_index": 0,
+    "keep_photos": false,
+    "show_preview": true
+  },
+  "life": {
+    "enabled": false,
+    "autonomous_camera": false,
+    "camera_interval_minutes": 90,
+    "camera_daily_limit": 4,
+    "creative_activities": false,
+    "relax_interval_minutes": 40,
+    "daily_diary": false,
+    "diary_hour": 22
+  },
+  "video": {
+    "enabled": false,
+    "autonomous": false,
+    "daily_limit": 2,
+    "max_minutes": 30,
+    "max_download_mb": 300
+  },
+  "ui": {
+    "show_memory_used": true
+  }
+}
