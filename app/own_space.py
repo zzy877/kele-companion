@@ -5,7 +5,8 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-ROOT=Path(__file__).resolve().parent.parent/'data'/'kele-space'
+from .runtime_paths import PATHS
+ROOT=PATHS.data/'kele-space'
 _LOCK=threading.RLock()
 try:LOCAL=ZoneInfo('Asia/Shanghai')
 except KeyError:LOCAL=timezone(timedelta(hours=8),'Asia/Shanghai')

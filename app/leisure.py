@@ -217,7 +217,9 @@ def open_studio(config):
     agency.require('desktop_studio',config)
     if os.name!='nt':raise ValueError('当前桌面不支持打开工作室窗口')
     # 固定本机页面；没有任意URL、可执行路径、命令或用户文件入口。
-    url='http://127.0.0.1:8722/studio.html'
+    port=int(config.get('server','port',8722))
+    if not 1024<=port<=65535:raise ValueError('本机服务端口无效')
+    url=f'http://127.0.0.1:{port}/studio.html'
     os.startfile(url)
     result={'summary':'已向Windows请求在默认浏览器打开可乐自己的工作室；尚未确认前台显示。','url':url}
     append('desktop_visits','data',(json.dumps(result,ensure_ascii=False),));agency.audit('desktop_studio','completed',result)

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from app import player, vendorpath            # noqa: E402
-from app.config import CONFIG                  # noqa: E402
+from app.config import DATA_DIR, CONFIG                  # noqa: E402
 from app.voice import VoiceEngine              # noqa: E402
 
 TEXT = "诶你回来啦，我等你好久了。今天过得怎么样呀？"
@@ -56,10 +56,10 @@ for name, func, note in backends:
         size = len(result.audio or b"")
         print(f"\n  ✅ {name}（{elapsed:.1f}s，{size} 字节，{result.mime}）")
         print(f"     {note}")
-        out = ROOT / "data" / f"check-{name}.{'mp3' if 'mpeg' in result.mime else 'wav'}"
+        out = DATA_DIR / f"check-{name}.{'mp3' if 'mpeg' in result.mime else 'wav'}"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(result.audio or b"")
-        print(f"     样本：{out.relative_to(ROOT)}")
+        print(f"     样本：{out}")
         if name == "edge":
             try:
                 wait = player.play(out.resolve(), wait=True, expected_seconds=None)

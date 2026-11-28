@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from app.config import CONFIG                                  # noqa: E402
+from app.config import DATA_DIR, CONFIG                                  # noqa: E402
 from app.speech_stream import (                                 # noqa: E402
     squeeze_pauses, humanize_for_speech,
 )
@@ -24,7 +24,7 @@ REPLY = (
     "你都说两遍了喔，是不是怕我忘，放心啦。晚回来记得跟我说一声就好。"
 )
 
-outdir = ROOT / "data" / "pause-samples"
+outdir = DATA_DIR / "pause-samples"
 outdir.mkdir(parents=True, exist_ok=True)
 
 engine = VoiceEngine(CONFIG)

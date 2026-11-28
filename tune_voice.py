@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-CONFIG_PATH = ROOT / "config.json"
+from app.runtime_paths import PATHS
+from app.config import Config
+CONFIG_PATH = PATHS.config
 
 SAMPLE = "嗯嗯，我在的。今天辛苦了，早点休息吧，我在这儿陪着你。"
 
@@ -39,15 +41,14 @@ TONES = {
 
 
 def load() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    return Config(CONFIG_PATH).snapshot()
 
 
 def save(data: dict) -> None:
     backup = CONFIG_PATH.with_suffix(".json.bak")
-    backup.write_bytes(CONFIG_PATH.read_bytes())
-    CONFIG_PATH.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    if CONFIG_PATH.exists():
+        backup.write_bytes(CONFIG_PATH.read_bytes())
+    Config(CONFIG_PATH).update(data)
     print(f"  ✅ 已保存（旧配置备份在 {backup.name}）")
 
 

@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = ROOT / "config.json"
+from .runtime_paths import PATHS
+CONFIG_PATH = PATHS.config
 EXAMPLE_PATH = ROOT / "config.example.json"
-DATA_DIR = ROOT / "data"
+DATA_DIR = PATHS.data
 LOG_PATH = DATA_DIR / "server.log"
 PID_PATH = DATA_DIR / "server.pid"
 
@@ -243,8 +244,11 @@ class Config:
 
     def __init__(self, path: Path | None = None) -> None:
         self.path = path or CONFIG_PATH
+        self.personal_instance = path is None and PATHS.managed
         self._lock = threading.RLock()
         data = copy.deepcopy(DEFAULTS)
+        if self.personal_instance:
+            data["server"]["port"] = PATHS.port
         if self.path.exists():
             try:
                 data = _deep_merge(data, json.loads(self.path.read_text(encoding="utf-8")))
@@ -289,14 +293,19 @@ class Config:
             if persist:
                 if patch and set(patch).issubset({'life','video'}):
                     # 新功能保存单独文件，不改用户原config.json。
+                    self.life_path.parent.mkdir(parents=True,exist_ok=True)
                     self.life_path.write_text(json.dumps({k:self._data[k] for k in ('life','video')},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
                 else:self.save()
             return copy.deepcopy(self._data)
 
     def save(self) -> None:
         with self._lock:
+            import os,uuid
+            self.path.parent.mkdir(parents=True,exist_ok=True)
             text = json.dumps(self._data, ensure_ascii=False, indent=2)
-            self.path.write_text(text + "\n", encoding="utf-8")
+            temporary=self.path.with_name(self.path.name+"."+uuid.uuid4().hex+".tmp")
+            with temporary.open("x",encoding="utf-8") as handle:handle.write(text+"\n")
+            os.replace(temporary,self.path)
 
 
 CONFIG = Config()

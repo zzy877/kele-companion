@@ -56,3 +56,7 @@ _test_tmp/
 .vscode/
 Thumbs.db
 .DS_Store
+
+# Optional local profile roots and custom private avatars.
+profiles/
+KeleCompanion/

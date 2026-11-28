@@ -24,14 +24,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+from app.runtime_paths import configure_cli
+configure_cli()
+import importlib
+import app.runtime_paths as runtime_paths
+importlib.reload(runtime_paths)
+
 from app.agent import ChatAgent          # noqa: E402
-from app.config import CONFIG            # noqa: E402
+from app.config import CONFIG, DATA_DIR  # noqa: E402
 from app.db import Store                 # noqa: E402
 from app.llm import LLM                  # noqa: E402
 from app.util_text import clip           # noqa: E402
 from app.voice import VoiceEngine        # noqa: E402
 
-DATA_DIR = ROOT / "data"
 REC = ROOT / "record_and_recognize.py"
 
 
@@ -89,7 +94,8 @@ def listen(seconds: int, engine: VoiceEngine, mic: int = 0) -> str:
     但固定时长太生硬，所以现在改成**录完 + 静音检测自动结束**。
     """
     use_cloud = engine.probe()["preferred_stt"] == "cloud"
-    tmp_wav = ROOT / "data" / "last-voice.wav"
+    tmp_wav = DATA_DIR / "last-voice.wav"
+    tmp_wav.parent.mkdir(parents=True, exist_ok=True)
 
     if use_cloud:
         from app import recorder
@@ -263,14 +269,7 @@ def _set_stt_key(provider: str) -> int:
         print("  提示：密钥里有空格或换行，已自动去掉首尾空白。")
         key = "".join(key.split())
 
-    config_path = ROOT / "config.json"
-    try:
-        data = _json.loads(config_path.read_text(encoding="utf-8"))
-    except Exception as exc:
-        print(f"  读取 config.json 失败：{exc}")
-        return 1
-
-    voice_cfg = data.setdefault("voice", {})
+    voice_cfg = CONFIG.section("voice")
     voice_cfg["stt_backend"] = "cloud"
     voice_cfg["stt_provider"] = provider
     if preset["base_url"]:
@@ -278,10 +277,8 @@ def _set_stt_key(provider: str) -> int:
     if preset["model"]:
         voice_cfg["stt_model"] = preset["model"]
     voice_cfg["stt_api_key"] = key
-    config_path.write_text(_json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"  ✅ 已写入 config.json（密钥长度 {len(key)}）")
-
     CONFIG.update({"voice": voice_cfg})
+    print("  ✅ 已保存到当前档案配置")
     engine = VoiceEngine(CONFIG)
 
     print("  正在验证密钥…")
@@ -399,13 +396,10 @@ def _set_voice(name: str) -> int:
     """把选定的音色写进配置。"""
     import json as _json
 
-    path = ROOT / "config.json"
-    data = _json.loads(path.read_text(encoding="utf-8"))
-    voice = data.setdefault("voice", {})
+    voice = CONFIG.section("voice")
     voice["tts_backend"] = "siliconflow"
     voice.setdefault("tts_model", "FunAudioLLM/CosyVoice2-0.5B")
     voice["tts_voice"] = name
-    path.write_text(_json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     CONFIG.update({"voice": voice})
 
     engine = VoiceEngine(CONFIG)
@@ -420,6 +414,8 @@ def _set_voice(name: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="可乐 · 语音对话")
+    parser.add_argument("--profile", help="独立个人档案")
+    parser.add_argument("--data-home", help="个人数据根目录")
     parser.add_argument("--seconds", type=int, default=None, help="可选录音安全上限；自动/手动模式默认至少 5 分钟")
     parser.add_argument("--listen-mode", choices=["auto", "manual", "fixed"],
                         help="本次录音的结束方式，auto 和 manual 都支持按回车结束")

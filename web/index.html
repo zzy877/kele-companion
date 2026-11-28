@@ -261,6 +261,23 @@
   </main>
 
   <main id="viewSetting" class="view">
+    <section class="card personal-profile-card" id="personalProfileCard">
+      <div class="personal-profile-header"><div><h3>你的伙伴，你的样子</h3><p class="hint" id="profileSummary">正在读取个人档案…</p></div><button type="button" class="btn" id="editPersonalProfile">名字与相处方式</button></div>
+      <div class="personal-avatar-grid"><img class="personal-avatar-preview" id="personalPortraitPreview" src="/avatar3d/portrait.png" alt="伙伴形象预览" />
+        <div class="personal-avatar-fields">
+          <div class="personal-two"><label>形象方式<select id="avatarMode"><option value="builtin">内置 3D 形象</option><option value="portrait">自己的静态头像</option><option value="vrm">自己的 VRM 形象</option></select></label><label>衣着配色<select id="personalWardrobe"><option value="rose">玫瑰奶茶</option><option value="cocoa">暖可可</option><option value="mist">薄雾蓝</option><option value="sage">鼠尾草</option><option value="lavender">浅藤紫</option><option value="custom">自己搭配</option></select></label></div>
+          <div class="personal-palette"><label>上衣<input id="color_top" type="color" value="#e6d2cc" /></label><label>下装<input id="color_bottom" type="color" value="#83968a" /></label><label>头发<input id="color_hair" type="color" value="#594033" /></label><label>配饰<input id="color_accent" type="color" value="#bf9695" /></label></div>
+          <div class="personal-two"><label>背景<select id="personalScene"><option value="linen">亚麻日光</option><option value="garden">绿意窗边</option><option value="night">柔和夜灯</option></select></label><label>距离<select id="personalFraming"><option value="portrait">靠近一点</option><option value="full">自然全身</option></select></label></div>
+          <label class="check"><input id="personalDetails" type="checkbox" checked /> 内置形象佩戴配饰</label>
+          <label class="check"><input id="avatarRights" type="checkbox" /> 我有权使用所选形象；文件只保存在当前本机档案</label>
+          <div class="personal-file-actions"><button type="button" class="btn" id="choosePersonalPortrait">选择头像</button><button type="button" class="btn" id="choosePersonalModel">导入 VRM</button><button type="button" class="btn primary" id="personalAppearanceSave">保存外观</button></div>
+          <input type="file" id="personalPortraitFile" accept="image/png,image/jpeg,image/webp" hidden /><input type="file" id="personalModelFile" accept=".vrm" hidden />
+          <p class="hint" id="avatarAssetHint" role="status"></p>
+          <p class="hint">头像上限 4 MB，VRM 1.0 上限 16 MB。3D 模型须内置全部资源。自定义配色用于内置模型；导入模型保留原材质。视频通话使用当前网页形象；桌宠可使用你另选的头像封面，图片不会自动获得人形动作。</p>
+        </div>
+      </div>
+    </section>
+
     <div class="panel-head"><h2>设置</h2><span class="hint">改完自动保存</span></div>
 
     <section class="card">
@@ -296,7 +313,7 @@
 
     <section class="card">
       <h3>人格设定</h3>
-      <p class="hint">底层性格与关系已保护。新的陪伴方式在「在一起」中调整，原设定继续保留。</p>
+      <p class="hint" id="personaProtectionHint">正在读取当前档案的身份设置…</p>
       <label>她的名字<input id="cfgName" /></label>
       <label>她怎么称呼你<input id="cfgCallName" placeholder="例如：小明" /></label>
       <label>性格（逗号分隔）<input id="cfgTraits" /></label>
@@ -468,7 +485,24 @@
   </div>
 </dialog>
 <link rel="stylesheet" href="/web-safety.css" />
+
+<dialog class="personal-setup" id="personalSetupDialog" aria-labelledby="personalSetupTitle">
+ <form id="personalSetupForm">
+  <span class="eyebrow">A LITTLE WORLD OF YOUR OWN</span><h2 id="personalSetupTitle">从你们的名字开始。</h2><p>这是你的独立档案。每个档案分别保存名字、记忆与日常；之后也可以慢慢调整。连接在线模型时，相关对话和记忆可能发送给你选择的模型服务。</p>
+  <div class="personal-two"><label>伙伴叫什么<input id="personalName" maxlength="32" value="可乐" required /></label><label>伙伴怎么称呼你<input id="personalCallName" maxlength="32" placeholder="你喜欢的称呼，也可以留空" /></label></div>
+  <label>你们想怎样相处<select id="personalRelationship"><option value="companion">亲近的日常陪伴</option><option value="friend">轻松真诚的朋友</option><option value="study">一起思考的学习搭档</option></select></label>
+  <label>伙伴的个性<input id="personalTraits" maxlength="240" value="温柔，有点调皮，说话直接不绕弯" placeholder="用逗号分开，最多 8 项" required /></label>
+  <label class="check"><input type="checkbox" id="personalConnect" /> 现在连接我自己的模型服务</label>
+  <div id="personalConnectionFields" class="personal-connection-fields" hidden><label>模型服务地址<input id="personalBaseUrl" maxlength="240" value="https://api.deepseek.com/v1" /></label><label>模型名称<input id="personalModel" maxlength="120" value="deepseek-flash" /></label><label>我的 API 密钥<input id="personalApiKey" type="password" autocomplete="new-password" maxlength="512" /></label><p>密钥保存在本机配置，不进入代码仓库。模型服务可能收费，并会接收你发送的对话内容。也可以暂时离线体验，再到设置里连接。</p></div>
+  <p>外观可以在「设置 → 你的伙伴，你的样子」中选择头像、导入模型或换色。摄像头、电脑操作与主动联系默认关闭。</p>
+  <div class="personal-setup-error" id="personalSetupError" role="alert"></div>
+  <div class="personal-setup-footer"><button class="btn" type="button" id="personalSetupSkip">先看看</button><button class="btn primary" type="submit" id="personalSetupSave">开始我们的日常</button></div>
+ </form>
+</dialog>
+
 <script src="/app.js"></script>
+<link rel="stylesheet" href="/personalization.css" />
+<script src="/personalization.js"></script>
 <link rel="stylesheet" href="/mobile-link.css" />
 <script src="/mobile-link.js"></script>
 <script src="/web-safety.js"></script>

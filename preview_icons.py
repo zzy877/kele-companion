@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-ICON_DIR = ROOT / "data" / "icons"
+from app.runtime_paths import PATHS
+ICON_DIR = PATHS.data / "icons"
 
 
 def extract_largest_png(ico_path: Path) -> bytes | None:
@@ -32,7 +33,7 @@ def build_sheet(entries: list[tuple[str, bytes]], out: Path, size: int = 128) ->
     import subprocess
     import tempfile
 
-    work = ROOT / "data" / "icons" / "_preview"
+    work = ICON_DIR / "_preview"
     work.mkdir(parents=True, exist_ok=True)
     files = []
     for name, png in entries:
@@ -86,7 +87,7 @@ def main() -> int:
     if not entries:
         print("没有可预览的图标")
         return 1
-    out = ROOT / "icon-preview.png"
+    out = ICON_DIR / "icon-preview.png"
     build_sheet(entries, out)
     print(f"\n预览已生成：{out}")
     return 0

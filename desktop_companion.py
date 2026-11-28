@@ -20,8 +20,15 @@ import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parent
-SPACE = ROOT / 'data' / 'desktop-companion'
-STARTUP_NAME = 'Kele Desktop Companion.lnk'
+from app.runtime_paths import configure_cli
+configure_cli()
+import importlib
+import app.runtime_paths as runtime_paths
+importlib.reload(runtime_paths)
+from app.config import CONFIG
+PATHS = runtime_paths.PATHS
+SPACE = PATHS.data / 'desktop-companion'
+STARTUP_NAME = 'Kele Desktop Companion.lnk' if not PATHS.managed else 'Kele-'+PATHS.profile_id+'-'+PATHS.instance_id[:8]+' Desktop Companion.lnk'
 APP_ID = 'kele-desktop-companion-v1'
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
@@ -73,10 +80,10 @@ def set_autostart(enabled: bool):
         "$ErrorActionPreference='Stop'; $s=New-Object -ComObject WScript.Shell; "
         f'$l=$s.CreateShortcut({quote(path)}); '
         f'$l.TargetPath={quote(python_executable(True))}; '
-        f'$l.Arguments={quote(subprocess.list2cmdline([str(ROOT / "desktop_companion.py"), "--startup"]))}; '
+        f'$l.Arguments={quote(subprocess.list2cmdline([str(ROOT / "desktop_companion.py"), "--startup"] + (["--profile",PATHS.profile_id,"--data-home",str(PATHS.directory.parent.parent)] if PATHS.managed else [])))}; '
         f'$l.WorkingDirectory={quote(ROOT)}; $l.WindowStyle=7; '
         "$l.Description='可乐桌面陪伴：登录后自动出现，托盘中可退出'; "
-        f'$l.IconLocation={quote(str(ROOT / "data/icons/kola.ico") + ",0")}; $l.Save()'
+        f'$l.IconLocation={quote(str(PATHS.data / "icons/kola.ico") + ",0")}; $l.Save()'
     )
     encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
     subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
@@ -119,9 +126,10 @@ class Companion:
         self.stop = threading.Event()
         self.lifecycle_lock = threading.Lock()
         self.child = None
+        self.data_path = PATHS.data
         self.chat_pending = False
         self.server_state = '正在连接可乐…'
-        self.port = int(read_json(ROOT / 'launch.json', {}).get('port', 8722))
+        self.port = int(CONFIG.get('server','port',PATHS.port) if PATHS.managed else read_json(ROOT / 'launch.json', {}).get('port', 8722))
         self.preferences = read_json(SPACE / 'preferences.json', {'topmost': True, 'show_on_login': True})
         self.visible = True
         self.last_command = None
@@ -167,7 +175,12 @@ class Companion:
             pystray.Menu.SEPARATOR,
             pystray.MenuItem('退出可乐（包括后台）', lambda *_: self.events.put(('exit', None))),
         )
-        self.tray = pystray.Icon(APP_ID, Image.open(ROOT / 'data/icons/kola.ico'), '可乐 · 桌面陪伴', menu)
+        icon_path=PATHS.data / 'icons/kola.ico'
+        if icon_path.is_file():icon=Image.open(icon_path)
+        else:
+            from PIL import ImageDraw
+            icon=Image.new('RGBA',(64,64));draw=ImageDraw.Draw(icon);draw.ellipse((2,2,62,62),fill='#b37d91');draw.text((28,25),'K',fill='white')
+        self.tray = pystray.Icon(APP_ID, icon, '可乐 · 桌面陪伴', menu)
         threading.Thread(target=self.tray.run, name='kele-tray', daemon=True).start()
 
     def save_preferences(self):
@@ -220,7 +233,7 @@ class Companion:
         try:
             with urllib.request.urlopen(f'http://127.0.0.1:{self.port}/api/health', timeout=3) as response:
                 value = json.load(response)
-            return value.get('ok') is True and value.get('managed') is True
+            return value.get('ok') is True and value.get('managed') is True and (not PATHS.managed or value.get('profile',{}).get('instance_id')==PATHS.instance_id)
         except (OSError, ValueError):
             return False
 
@@ -235,7 +248,7 @@ class Companion:
         failures = 0
         last_spawn = 0
         while not self.stop.is_set():
-            self.port = int(read_json(ROOT / 'launch.json', {}).get('port', self.port))
+            if not PATHS.managed:self.port = int(read_json(ROOT / 'launch.json', {}).get('port', self.port))
             if self.health():
                 failures = 0
                 self.events.put(('status', '在这里，陪你慢慢过日常。'))
@@ -382,6 +395,8 @@ def main():
     except (AttributeError, OSError):
         pass
     parser = argparse.ArgumentParser(description='可乐桌面伴侣与后台常驻')
+    parser.add_argument('--profile')
+    parser.add_argument('--data-home')
     parser.add_argument('--startup', action='store_true')
     parser.add_argument('--show-chat', action='store_true')
     parser.add_argument('--control-center', action='store_true')

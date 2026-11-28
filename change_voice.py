@@ -14,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-CONFIG_PATH = ROOT / "config.json"
+from app.runtime_paths import PATHS
+from app.config import Config
+CONFIG_PATH = PATHS.config
 MIRROR = "https://mirrors.aliyun.com/pypi/simple"
 
 # (音色名, 语言, 性别, 一句话说明)
@@ -41,7 +43,7 @@ SAMPLE = "诶你回来啦，我等你好久了。今天过得怎么样呀？"
 
 
 def load_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    return Config(CONFIG_PATH).snapshot()
 
 
 def save_config(data: dict) -> None:
@@ -49,9 +51,7 @@ def save_config(data: dict) -> None:
     backup = CONFIG_PATH.with_suffix(".json.bak")
     if CONFIG_PATH.exists():
         backup.write_bytes(CONFIG_PATH.read_bytes())
-    CONFIG_PATH.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    Config(CONFIG_PATH).update(data)
     print(f"  ✅ 已保存（旧配置备份在 {backup.name}）")
 
 

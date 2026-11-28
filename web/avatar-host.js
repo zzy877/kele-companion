@@ -4,7 +4,9 @@ import {appearance,WARDROBES} from './avatar3d/appearance.js';
 const desktop=document.querySelector('#keleAvatarStage');
 const mobile=document.querySelector('#avatarCardMobile .avatar-stage');
 const media=matchMedia('(max-width: 1099px)');
-const portrait='/avatar3d/portrait.png';
+await window.KelePersonalization?.ready;
+let personal=window.KelePersonalization?.current()?.appearance||{};
+let portrait=personal.portrait_url||'/avatar3d/portrait.png';
 for(const img of document.querySelectorAll('.avatar-stage img')){img.src=portrait;img.alt='可乐的新形象';}
 const top=document.querySelector('#avatar');top.style.backgroundImage=`url(${portrait})`;top.style.backgroundSize='cover';top.style.backgroundPosition='center';
 const dialog=document.createElement('dialog');dialog.className='kele-avatar-dialog';dialog.setAttribute('aria-label','可乐的形象与衣橱');
@@ -22,8 +24,10 @@ for(const [key,value]of Object.entries(WARDROBES)){const option=document.createE
 const callWardrobe=document.createElement('select');callWardrobe.id='callWardrobe';callWardrobe.setAttribute('aria-label','可乐的衣着配色');
 for(const option of wardrobe.options)callWardrobe.append(option.cloneNode(true));
 const callWardrobeLabel=document.createElement('label');callWardrobeLabel.textContent='可乐的衣着配色';callWardrobeLabel.append(callWardrobe);document.querySelector('#callSettingsPanel')?.append(callWardrobeLabel);
-wardrobe.onchange=()=>appearance.update({wardrobe:wardrobe.value});callWardrobe.onchange=()=>appearance.update({wardrobe:callWardrobe.value});
-backdrop.onchange=()=>appearance.update({scene:backdrop.value});framing.onchange=()=>appearance.update({framing:framing.value});details.onchange=()=>appearance.update({details:details.checked});
+async function saveAppearance(value){appearance.update(value);try{await post('/api/personalization/appearance',value);await window.KelePersonalization?.refresh();}catch(error){toast(error.message,true);}}
+wardrobe.onchange=()=>saveAppearance({wardrobe:wardrobe.value});callWardrobe.onchange=()=>saveAppearance({wardrobe:callWardrobe.value});
+backdrop.onchange=()=>saveAppearance({scene:backdrop.value});framing.onchange=()=>saveAppearance({framing:framing.value});details.onchange=()=>saveAppearance({details:details.checked});
+let modelRevision=0;
 let avatar=null,override=null,connectedAudio=null,audioContext=null,analyser=null,audioSource=null;
 const audioNodes=new WeakMap();let samples=null,lastMood='';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastReactionAt=-Infinity;
@@ -48,7 +52,12 @@ function renderAvailability(ready){
  for(const control of [wardrobe,callWardrobe,details,...dialog.querySelectorAll('[data-action]')])control.disabled=!ready;
  dialog.querySelector('#avatarRenderNote').textContent=ready?'眼神、呼吸与小动作，跟着相处轻轻变化。':'暂用静态形象，聊天和声音照常。';
 }
-function mount(){if(avatar){avatar.mount(override||home());avatar.setView(override?.classList.contains('avatar-preview-stage')?appearance.get().framing:'portrait');}}
+const staticFallback=document.createElement('img');staticFallback.className='kele-personal-static';staticFallback.alt='当前伙伴的静态形象';
+function mount(){
+ if(avatar){staticFallback.remove();avatar.mount(override||home());avatar.setView(override?.classList.contains('avatar-preview-stage')?appearance.get().framing:'portrait');}
+ else if(override&&!override.classList.contains('avatar-preview-stage')){staticFallback.src=portrait;override.append(staticFallback);}
+ else staticFallback.remove();
+}
 function sync(){
  const speaking=typeof speakingAudio!=='undefined'&&speakingAudio&&!speakingAudio.paused&&!speakingAudio.ended;
  const status=speaking?'speaking':state.streaming||(state.webVoiceActive&&['recognizing','thinking'].includes(state.voicePhase))?'thinking':state.webVoiceActive?'listening':'idle';
@@ -76,6 +85,24 @@ top.onclick=open;top.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDef
 dialog.querySelector('.avatar-preview-close').onclick=()=>dialog.close();dialog.onclose=()=>{override=window.KeleCall?.active?document.querySelector('#callAvatar'):null;mount();};
 dialog.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>avatar?.play(b.dataset.action));
 media.addEventListener('change',mount);
-try{avatar=new KeleAvatar(home());avatar.addEventListener('render-unavailable',()=>renderAvailability(false));avatar.addEventListener('render-restored',()=>renderAvailability(true));await avatar.ready;applyMotion();applyAppearance();renderAvailability(!avatar.contextLost);if(window.KeleCall?.active)override=document.querySelector('#callAvatar');mount();}catch(e){window.KeleAvatarHost.error=e.message;avatar?.dispose();avatar=null;renderAvailability(false);console.warn('3D形象使用静态备用图',e.message);}
+async function rebuild(){
+ const revision=++modelRevision;avatar?.dispose();avatar=null;renderAvailability(false);
+ if(personal.mode==='portrait'){mount();return;}
+ let candidate;
+ try{candidate=new KeleAvatar(home(),{modelUrl:personal.mode==='vrm'?personal.model_url:'/avatar3d/sample.vrm',customModel:personal.mode==='vrm'});
+  await candidate.ready;if(revision!==modelRevision){candidate.dispose();return;}avatar=candidate;
+  avatar.addEventListener('render-unavailable',()=>renderAvailability(false));avatar.addEventListener('render-restored',()=>renderAvailability(true));
+  applyMotion();applyAppearance();renderAvailability(!avatar.contextLost);if(window.KeleCall?.active)override=document.querySelector('#callAvatar');mount();
+ }catch(error){candidate?.dispose();if(revision===modelRevision){window.KeleAvatarHost.error=error.message;renderAvailability(false);mount();console.warn('形象暂用静态预览',error.message);}}
+}
+function updatePersonal(value){
+ const previous=personal;personal=value||{};portrait=personal.portrait_url||'/avatar3d/portrait.png';
+ for(const img of document.querySelectorAll('.avatar-stage img,.preview-fallback'))img.src=portrait;
+ top.style.backgroundImage=`url(${portrait})`;
+ appearance.update(personal);
+ if(previous.mode!==personal.mode||previous.model_url!==personal.model_url)rebuild();
+}
+addEventListener('kele:personalization',event=>updatePersonal(event.detail.appearance));
+updatePersonal(personal);await rebuild();
 const timer=setInterval(()=>{if(!document.hidden)sync();},80);
 addEventListener('pagehide',()=>{clearInterval(timer);avatar?.dispose();audioContext?.close().catch(()=>{});},{once:true});

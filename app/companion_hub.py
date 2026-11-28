@@ -54,11 +54,20 @@ def anchor(config,store):
               'created_at':space.now().isoformat()}
         set_value('identity_anchor',data);return data
 def protect_settings(patch,config,store):
+    from . import personalization
+    if personalization.editable(config):
+        if "persona" in patch:personalization.validate_persona(patch["persona"])
+        return
     original=anchor(config,store)
     if 'persona' in patch:
         if not isinstance(patch['persona'],dict):raise ValueError('人格设置必须是对象')
         if any(k not in original['persona'] or original['persona'][k]!=v for k,v in patch['persona'].items()):raise ValueError('底层人格已保护，本次升级保留原来的可乐；陪伴方式可在新面板调整')
 def protect_stage(stage,config,store):
+    from . import personalization
+    if personalization.editable(config):
+        from .persona import STAGES
+        if stage not in (None,"","auto",*STAGES):raise ValueError("关系阶段无效")
+        return
     original=anchor(config,store)
     target=None if stage in (None,'','auto') else stage
     if target!=original['stage_override']:raise ValueError('原有关系阶段设定已保护，不会被陪伴模式改写')

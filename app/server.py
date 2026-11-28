@@ -91,6 +91,8 @@ class Hub:
 
 class App:
     def __init__(self) -> None:
+        from .runtime_paths import ensure_profile
+        ensure_profile()
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         self.config = CONFIG
         self.store = Store(DATA_DIR / "app.db")
@@ -183,6 +185,8 @@ _HTTPD: ThreadingHTTPServer | None = None
 def _write_pid() -> None:
     """写 PID 文件，方便停止脚本找到服务进程（有些环境查不到端口占用）。"""
     try:
+        from .runtime_paths import ensure_profile
+        ensure_profile()
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         from .config import PID_PATH
         PID_PATH.write_text(str(os.getpid()), encoding="ascii")
@@ -294,9 +298,9 @@ class Handler(BaseHTTPRequestHandler):
             length = 0
         if length <= 0:
             return {}
-        if length > 12 * 1024 * 1024:
+        if length > self.body_limit():
             self.close_connection = True
-            raise ValueError('请求超过 12 MB 上限')
+            raise ValueError('请求超过大小上限')
         raw = self.rfile.read(length)
         try:
             data = json.loads(raw.decode("utf-8"))
@@ -305,6 +309,9 @@ class Handler(BaseHTTPRequestHandler):
         return data if isinstance(data, dict) else {}
 
     # -- 路由 -----------------------------------------------------------
+    def body_limit(self):
+        return (24 if urllib.parse.urlparse(self.path).path=='/api/personalization/avatar' else 12)*1024*1024
+
     def local_api_request(self):
         """Reject external-page requests, including forged approval/localhost attacks."""
         port=self.server.server_address[1]
@@ -341,9 +348,9 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection=True
             return self.error(403,'外部网页不能调用可乐接口或替你批准需求')
         try:
-            if int(self.headers.get('Content-Length') or 0) > 12 * 1024 * 1024:
+            if int(self.headers.get('Content-Length') or 0) > self.body_limit():
                 self.close_connection = True
-                return self.error(413, '请求超过 12 MB 上限')
+                return self.error(413, '请求超过大小上限')
         except ValueError:
             self.close_connection = True
             return self.error(400, '请求长度无效')
@@ -386,8 +393,17 @@ class Handler(BaseHTTPRequestHandler):
     # -- GET ------------------------------------------------------------
     def handle_api_get(self, path: str, query: dict) -> None:
         app = get_app()
+        if path == '/api/personalization':
+            from . import personalization
+            return self.json(personalization.overview(app.config,app.store))
+        if path.startswith('/api/personalization/assets/'):
+            from . import avatar_assets
+            try:
+                body,mime=avatar_assets.read(path.rsplit('/',1)[-1])
+                return self._send(200,body,mime,{'Content-Security-Policy':"default-src 'none'; sandbox"})
+            except ValueError as exc:return self.error(404,str(exc))
         if path == "/api/health":
-            return self.json({"ok": True, "managed": True, "time": as_local_text(now()), "sse": app.hub.count})
+            return self.json({"ok": True, "managed": True, "time": as_local_text(now()), "sse": app.hub.count, "profile": __import__(__package__+".runtime_paths",fromlist=["public_identity"]).public_identity()})
 
         if path == '/api/mobile-link':
             from . import mobile_link
@@ -608,6 +624,19 @@ class Handler(BaseHTTPRequestHandler):
     # -- POST -----------------------------------------------------------
     def handle_api_post(self, path: str, payload: dict) -> None:
         app = get_app()
+        if path in ('/api/personalization/setup','/api/personalization/appearance','/api/personalization/avatar'):
+            from . import personalization,avatar_assets
+            try:
+                if path.endswith('/setup'):
+                    result=personalization.setup(app.config,app.store,payload)
+                    app.llm.reload()
+                elif path.endswith('/avatar'):
+                    result={'appearance':avatar_assets.upload(payload)}
+                else:result={'appearance':avatar_assets.update(payload)}
+                app.hub.broadcast({'type':'personalization_updated'})
+                return self.json({'ok':True,**result})
+            except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
+                return self.error(400,'设置或形象文件不符合要求；请核对字段、格式、权限与大小后重试')
 
         if path == '/api/companion/interests':
             from . import web_interests
@@ -981,6 +1010,8 @@ class Handler(BaseHTTPRequestHandler):
             try:companion_hub.protect_settings(patch,app.config,app.store)
             except ValueError as exc:return self.error(409,str(exc))
             updated = app.config.update(patch)
+            from . import personalization
+            personalization.refresh_anchor(app.config,app.store)
             app.llm.reload()
             return self.json({"ok": True, "config": redact(updated), "llm_available": app.llm.available})
 
@@ -1015,6 +1046,8 @@ class Handler(BaseHTTPRequestHandler):
                 app.store.set_state("stage_override", None)
             else:
                 app.store.set_state("stage_override", stage)
+            from . import personalization
+            personalization.refresh_anchor(app.config,app.store)
             return self.json({"ok": True, "stage": app.agent.stage()})
 
         if path.startswith('/api/hub/'):
@@ -1158,6 +1191,7 @@ def run(host: str | None = None, port: int | None = None) -> None:
     app = get_app()
     host = host or app.config.get("server", "host", "127.0.0.1")
     port = int(port or app.config.get("server", "port", 8721))
+    app.config.update({'server':{'host':host,'port':port}},persist=False)
     app.start()
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True

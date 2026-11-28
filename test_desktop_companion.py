@@ -97,7 +97,9 @@ class ResidentTests(unittest.TestCase):
     def test_health_requires_managed_marker(self):
         companion = desktop.Companion.__new__(desktop.Companion); companion.port = 8799
         import io
-        for data, expected in [({'ok': True}, False), ({'ok': True, 'managed': True}, True)]:
+        for data, expected in [({'ok': True}, False), ({'ok': True, 'managed': True}, not desktop.PATHS.managed),
+                               ({'ok':True,'managed':True,'profile':{'instance_id':desktop.PATHS.instance_id}},True),
+                               ({'ok':True,'managed':True,'profile':{'instance_id':'another-instance'}},not desktop.PATHS.managed)]:
             with patch.object(desktop.urllib.request, 'urlopen', return_value=io.BytesIO(json.dumps(data).encode())):
                 self.assertEqual(companion.health(), expected)
 

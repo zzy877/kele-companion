@@ -27,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-PHOTO_DIR = ROOT / "data" / "vision"
+from .runtime_paths import PATHS
+PHOTO_DIR = PATHS.data / "vision"
 
 # 明显不是"看用户"的虚拟设备，抓帧时跳过
 VIRTUAL_HINTS = ("obs", "virtual", "webcastmate", "manycam", "snap camera", "xsplit")

@@ -5,7 +5,8 @@ from datetime import datetime
 from fractions import Fraction
 from pathlib import Path
 
-ACTIVITY_DIR = Path(__file__).resolve().parent.parent / "data" / "entertainment"
+from .runtime_paths import PATHS
+ACTIVITY_DIR = PATHS.data / "entertainment"
 _LOCK = threading.Lock()
 
 def solve24(numbers):

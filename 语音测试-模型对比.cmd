@@ -13,7 +13,7 @@ if errorlevel 1 (
 )
 
 set PYTHONIOENCODING=utf-8
-python "%~dp0test_stt_models.py" --seconds 8 --save "%~dp0data\my-voice.wav"
+python "%~dp0test_stt_models.py" --seconds 8
 set EXITCODE=%errorlevel%
 
 echo.
@@ -21,7 +21,7 @@ echo ============================================================
 echo   Done. Exit code: %EXITCODE%
 echo ============================================================
 echo.
-echo   Your recording was saved to data\my-voice.wav
+echo   Your recording was saved in the selected profile data folder.
 echo   Send me the output above and I will pick the best model.
 echo.
 pause

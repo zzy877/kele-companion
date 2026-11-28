@@ -150,6 +150,8 @@ class DesktopPet:
         self.canvas = tk.Canvas(self.window, width=self.width, height=self.height, bg=self.KEY, highlightthickness=0, bd=0)
         self.canvas.pack()
         self.sprites = SpriteBank(root / 'web/pet-motion-v4', self.factor, tk_images=False)
+        from app.desktop_appearance import PersonalSpriteBank
+        self.sprites = PersonalSpriteBank(self.sprites)
         self.animator = PetAnimator(self.sprites.manifest['clips'])
         self.image_class = ImageTk.PhotoImage
         self.rendered = self.image_class(self.sprites.get('idle', 0))
@@ -256,11 +258,11 @@ class DesktopPet:
         self.balloon_until = time.monotonic() + seconds
 
     def open_toolbox(self):
-        toolbox = self.root / 'data/desktop-companion/toolbox'
+        toolbox = self.owner.data_path / 'desktop-companion/toolbox'
         toolbox.mkdir(exist_ok=True, parents=True); os.startfile(str(toolbox))
 
     def open_tool(self, name):
-        path = self.root / 'data/desktop-companion/toolbox' / name
+        path = self.owner.data_path / 'desktop-companion/toolbox' / name
         if path.is_file(): os.startfile(str(path))
         else: self.say('这个工具暂时找不到了。')
 
@@ -284,7 +286,7 @@ class DesktopPet:
             self.center.deiconify(); self.center.lift(); return
         window = tk.Toplevel(self.owner.ui); self.center = window
         window.title('可乐 · 控制中心'); window.configure(bg='#faf5ed'); window.resizable(False, False)
-        icon = self.root / 'data/icons/kola.ico'
+        icon = self.owner.data_path / 'icons/kola.ico'
         if icon.exists(): window.iconbitmap(str(icon))
         body = tk.Frame(window, bg='#faf5ed'); body.pack(padx=24, pady=20, fill='both', expand=True)
         tk.Label(body, text='可乐的小世界', bg='#faf5ed', fg='#654d3f', font=('Microsoft YaHei', 17)).pack(anchor='w')

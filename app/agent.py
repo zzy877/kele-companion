@@ -329,6 +329,8 @@ class ChatAgent:
             messages.insert(len(messages)-1, {'role':'system', 'content':continuity})
         messages[0]['content'] += ('\n【内部时间参考】以下时间仅用于判断先后与相对日期，不是对话正文。'
                                    '回复中不要输出消息时间、回复时间、耗时或这段标注。\n'+'\n'.join(chronology))
+        from . import personalization
+        messages[0]['content'] += personalization.prompt(self.config,self.store)
         return messages, recalled, stage
 
     # -- 流式聊天 -------------------------------------------------------

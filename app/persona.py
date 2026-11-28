@@ -262,7 +262,10 @@ def build_system_prompt(config, stage: str, memories: list[dict],
         parts.append(presence)
     if voice_mode:
         # 放在说话方式之前，优先级更高
-        parts.append(VOICE_MODE_BLOCK)
+        if getattr(config,'personal_instance',False):
+            parts.append('【当前是语音通话】回复会合成为声音。用适合听的自然短句，不否认当前语音能力；不固定假设自己或用户的性别、年龄和口音，以本档案的个性、称呼与相处方式为准。避免编号、括号和表情符号，不强行撒娇或每轮追问。')
+        else:
+            parts.append(VOICE_MODE_BLOCK)
     parts.append(STYLE_RULES)
     return "\n\n".join(parts)
 

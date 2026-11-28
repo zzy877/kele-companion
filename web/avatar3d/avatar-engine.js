@@ -14,8 +14,8 @@ const ease=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};
 const lerp=THREE.MathUtils.lerp;
 
 export class KeleAvatar extends EventTarget {
- constructor(container,{manual=false,transparent=true,width,height,view='full'}={}){
-  super();this.container=container;this.manual=manual;this.view=view;this.clock=0;this.gesture=null;this.state='idle';this.energy=0;
+ constructor(container,{manual=false,transparent=true,width,height,view='full',modelUrl='/avatar3d/sample.vrm',customModel=false}={}){
+  super();this.modelUrl=modelUrl;this.customModel=customModel;this.container=container;this.manual=manual;this.view=view;this.clock=0;this.gesture=null;this.state='idle';this.energy=0;
   this.gaze=new THREE.Vector2();this.smoothGaze=new THREE.Vector2();this.targetMouth=0;this.mouth=0;this.facing=0;
   this.reaction='neutral';this.reactionUntil=0;this.softMotion=false;this.face={happy:.13,relaxed:.08};this.nextBlink=3+Math.random()*3;this.blinkAt=-10;this.wardrobe='rose';this.detailVisible=true;
   this.eyeDrift=new THREE.Vector2();this.eyeTarget=new THREE.Vector2();this.nextEyeShift=2;this.eyeSeed=Math.random()*Math.PI*2;
@@ -44,7 +44,7 @@ export class KeleAvatar extends EventTarget {
  }
  async load(){
   const loader=new GLTFLoader();loader.register(parser=>new VRMLoaderPlugin(parser));
-  const gltf=await loader.loadAsync('/avatar3d/sample.vrm');this.vrm=gltf.userData.vrm;
+  const gltf=await loader.loadAsync(this.modelUrl);this.vrm=gltf.userData.vrm;
   VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons(gltf.scene);VRMUtils.rotateVRM0(this.vrm);
   this.scene.add(this.vrm.scene);
   this.cushion=new THREE.Mesh(new THREE.CylinderGeometry(.29,.31,.48,40),new THREE.MeshStandardMaterial({color:0xc3b7a3,roughness:1}));
@@ -53,17 +53,18 @@ export class KeleAvatar extends EventTarget {
    if(object.isMesh){object.frustumCulled=false;for(const material of Array.isArray(object.material)?object.material:[object.material]){
     if(!material)continue;
     this.materials.set(material.name,material);
-    if(material.name==='Bottoms_01_CLOTH'){material.map=null;material.color?.set('#89988a');material.shadeMultiplyTexture=null;material.shadeColorFactor?.set('#65796b');material.needsUpdate=true;}
-    if(material.name==='HairBack_00_HAIR'||material.name==='Hair_00_HAIR'){material.color?.set('#d9c9c0');material.shadeColorFactor?.set('#a39793');}
-    if(material.outlineColorFactor){material.outlineColorFactor.set('#74645e');material.outlineWidthFactor*=.72;}
+    if(!this.customModel&&material.name==='Bottoms_01_CLOTH'){material.map=null;material.color?.set('#89988a');material.shadeMultiplyTexture=null;material.shadeColorFactor?.set('#65796b');material.needsUpdate=true;}
+    if(!this.customModel&&(material.name==='HairBack_00_HAIR'||material.name==='Hair_00_HAIR')){material.color?.set('#d9c9c0');material.shadeColorFactor?.set('#a39793');}
+    if(!this.customModel&&material.outlineColorFactor){material.outlineColorFactor.set('#74645e');material.outlineWidthFactor*=.72;}
    }}
   });
   for(const [name,{node}]of Object.entries(this.vrm.humanoid.normalizedHumanBones)){this.bones[name]=node;this.base[name]={position:node.position.clone(),quaternion:node.quaternion.clone()};this.poseTargets[name]=new THREE.Quaternion();}
-  this.addAccessories();
+  if(!this.customModel)this.addAccessories();
   this.addBook();
   this.setAppearance({wardrobe:this.wardrobe,details:this.detailVisible});
   this.baseHips=this.bones.hips.position.clone();this.vrm.expressionManager.setValue('happy',.15);
   for(let i=0;i<24;i++)this.sample('idle',0,1/60,true);
+  if(this.customModel){const box=new THREE.Box3().setFromObject(this.vrm.scene);const height=box.max.y-box.min.y;if(height>0&&Number.isFinite(height)){const factor=1.62/height;this.vrm.scene.scale.multiplyScalar(factor);this.vrm.scene.position.y-=box.min.y*factor;}}
   this.height=1.62;this.frameCamera();this.loaded=true;this.renderer.render(this.scene,this.camera);this.dispatchEvent(new Event('ready'));return this;
  }
  addAccessories(){
@@ -90,10 +91,11 @@ export class KeleAvatar extends EventTarget {
    chest.add(pendant);this.accessories.push(pendant);this.pendant=pendant;
   }
  }
- setAppearance({wardrobe=this.wardrobe,details=this.detailVisible,scene='linen'}={}){
-  this.wardrobe=typeof wardrobe==='string'&&Object.hasOwn(WARDROBES,wardrobe)?wardrobe:'rose';this.detailVisible=typeof details==='boolean'?details:true;const p=WARDROBES[this.wardrobe];
+ setAppearance({wardrobe=this.wardrobe,details=this.detailVisible,scene='linen',colors={}}={}){
+  this.wardrobe=typeof wardrobe==='string'&&Object.hasOwn(WARDROBES,wardrobe)?wardrobe:'rose';this.detailVisible=typeof details==='boolean'?details:true;const p=wardrobe==='custom'?{top:colors.top,topShade:colors.top,bottom:colors.bottom,bottomShade:colors.bottom,ribbon:colors.accent}:WARDROBES[this.wardrobe];
+  if(!this.customModel&&wardrobe==='custom'){for(const name of ['HairBack_00_HAIR','Hair_00_HAIR']){const hair=this.materials.get(name);if(/^#[0-9a-fA-F]{6}$/.test(colors.hair||''))hair?.color?.set(colors.hair);}}
   for(const [name,color,shade]of [['Tops_01_CLOTH',p.top,p.topShade],['Bottoms_01_CLOTH',p.bottom,p.bottomShade]]){
-   const material=this.materials.get(name);material?.color?.set(color);material?.shadeColorFactor?.set(shade);
+   const material=this.materials.get(name);if(!this.customModel){material?.color?.set(color);material?.shadeColorFactor?.set(shade);}
   }
   this.ribbonMaterial?.color.set(p.ribbon);for(const item of this.accessories||[])item.visible=this.detailVisible;
   this.bookCover?.color.set(p.bottom);

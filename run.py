@@ -14,6 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+from app.runtime_paths import configure_cli, ensure_profile, PATHS
+configure_cli()
+# runtime_paths is selected before config imports; refresh after applying CLI arguments.
+import importlib
+import app.runtime_paths as runtime_paths
+importlib.reload(runtime_paths)
+PATHS = runtime_paths.PATHS
+
 from app import llm as llm_mod          # noqa: E402
 from app.config import CONFIG, CONFIG_PATH, DATA_DIR, EXAMPLE_PATH, LOG_PATH   # noqa: E402
 
@@ -57,6 +65,8 @@ def enable_logging() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="可乐 · AI 女友原型")
+    parser.add_argument("--profile",help="独立个人档案标识")
+    parser.add_argument("--data-home",help="个人数据根目录；不放在代码仓库内")
     parser.add_argument("--host", default=None, help="监听地址，默认取 config.json")
     parser.add_argument("--port", type=int, default=None, help="监听端口，默认取 config.json")
     parser.add_argument("--debug", action="store_true", help="打印模型接口错误详情")
@@ -76,9 +86,10 @@ def main() -> int:
     if args.log or not has_console:
         enable_logging()
 
+    runtime_paths.ensure_profile()
     if not CONFIG_PATH.exists():
         # 必须显式指定 encoding：Windows 默认是 GBK，会把中文写成乱码
-        CONFIG_PATH.write_text(EXAMPLE_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+        CONFIG.save()
         print(f"[init] 已生成配置文件：{CONFIG_PATH}")
     if args.init_config:
         return 0
@@ -86,6 +97,9 @@ def main() -> int:
     if args.debug:
         llm_mod.DEBUG = True
 
+    if PATHS.managed and (args.host or CONFIG.get("server","host","127.0.0.1")) not in ("127.0.0.1","::1","localhost"):
+        print("个人档案服务只监听本机；网络访问请使用经过配对认证的手机入口。")
+        return 1
     from app.server import run   # 放在日志就绪之后再导入，报错才留得下痕迹
 
     try:

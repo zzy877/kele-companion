@@ -18,7 +18,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "data" / "camera-test.jpg"
+sys.path.insert(0, str(ROOT))
+from app.runtime_paths import PATHS
+OUT = PATHS.data / "camera-test.jpg"
 
 
 def run(cmd: list[str], timeout: int = 60) -> tuple[int, str]:

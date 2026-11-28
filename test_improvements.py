@@ -293,7 +293,7 @@ class Improvements(unittest.TestCase):
             def probe(self): return {'preferred_stt': 'cloud'}
             def transcribe(self, *args, **kwargs): return {'ok': True, 'text': '长句说完了'}
         import msvcrt
-        with patch.object(voice, 'ROOT', self.path), \
+        with patch.object(voice, 'DATA_DIR', self.path / 'data'), \
              patch.object(voice.CONFIG, 'get', side_effect=lambda sec, key, default=None: default), \
              patch.object(recorder, 'record', fake_record), \
              patch.object(recorder, 'clear_stop'), \

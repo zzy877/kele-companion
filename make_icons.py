@@ -13,7 +13,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "data" / "icons"
+from app.runtime_paths import PATHS
+OUT = PATHS.data / "icons"
 
 # 用 PowerShell + System.Drawing 画图并保存为多尺寸 .ico
 SCRIPT = r"""

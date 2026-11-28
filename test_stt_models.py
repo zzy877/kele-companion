@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from app.config import CONFIG
+from app.config import DATA_DIR, CONFIG
 from app.voice import VoiceEngine
 
 RECORDER = ROOT / "record_and_recognize.py"
@@ -130,7 +130,7 @@ def main() -> int:
         # 让 record_and_recognize 录音并留档：它内部用系统引擎识别，
         # 这里借它的录音能力 —— 但那个脚本不导出音频，所以改用 voice 模块的录音路径：
         # 直接用 PowerShell 录 WAV（和 voice.log 里同一套）。
-        wav_path = Path(args.save) if args.save else (ROOT / "data" / "my-voice.wav")
+        wav_path = Path(args.save) if args.save else (DATA_DIR / "my-voice.wav")
         wav_path.parent.mkdir(parents=True, exist_ok=True)
 
         print(f"  开始录音 {args.seconds} 秒，请说话…")

@@ -74,7 +74,7 @@ class Leisure(unittest.TestCase):
         self.enable()
         with patch.object(l.os,'name','nt'),patch.object(l.os,'startfile',create=True) as opener:
             result=l.open_studio(self.cfg)
-            opener.assert_called_once_with('http://127.0.0.1:8722/studio.html')
+            opener.assert_called_once_with(f'http://127.0.0.1:{self.cfg.get("server","port")}/studio.html')
         self.assertIn('尚未确认',result['summary'])
         self.assertEqual(len(l.rows('desktop_visits')),1)
 

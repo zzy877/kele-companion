@@ -4,7 +4,7 @@ import argparse, ast, hashlib, io, json, re, struct, subprocess, sys
 
 ROOT=Path(__file__).resolve().parent.parent
 REVIEWED_SYNTHETIC_LINES = {('test_web_safety.py', 'phone', '6f256c3594a01fafde03f2ced15dda949d55182b0e0c7e9816a9c6e44d2ade12'), ('test_app.py', 'credential_literal', '158c6c17ecb6d069e4cf15f0ddadb464db7fb2416e0da6fd3665cf16a591f1b9'), ('voice.py', 'credential_literal', '15683c16f6680f4188b568a77e8f1c13d0f0803c2c7a19c0a58c48146638d8de'), ('test_computer_control.py', 'email', 'c807e3747b67dbb044cbbdd285bb035a42259609344468d96ca10e3ecff52373'), ('test_web_safety.py', 'email', '4507d45a98b0b83ab6a9dcea9de6a2b615f879b2bd4fb0b190bfdc71a2337403'), ('test_improvements.py', 'credential_literal', 'fcc8484bd68995b4919edcc295b48725bfea1cd09c7eb07c43aea1b87c3cb32d'), ('test_improvements.py', 'credential_literal', 'd27a0dc263eed7d05f89b233d77da3bac02d515a61877b1c173abfdd775fb16a')}  # populated only with reviewed line fingerprints by the export process
-DENIED_PARTS={'data','.git','__pycache__','.venv','venv','node_modules','手机连接','backups','logs'}
+DENIED_PARTS={'data','.git','__pycache__','.venv','venv','node_modules','手机连接','backups','logs','profiles','kelecompanion'}
 DENIED_SUFFIXES={'.db','.sqlite','.sqlite3','.pem','.key','.pfx','.p12','.crt','.cer','.log','.bak',
                  '.exe','.dll','.zip','.7z','.rar','.mp3','.wav','.mp4','.webm','.jpg','.jpeg'}
 TEXT_SUFFIXES={'.py','.js','.html','.css','.json','.md','.txt','.svg','.cmd','.ps1','.yml','.yaml','.webmanifest'}
@@ -64,7 +64,7 @@ def scan(path, raw):
    if pos!=len(raw):flag('png_trailing_or_truncated_data')
   except struct.error:flag('invalid_png')
   return findings
- elif suffix in TEXT_SUFFIXES or PurePosixPath(path).name.startswith('.') or path.startswith('.githooks/'):
+ elif suffix in TEXT_SUFFIXES or PurePosixPath(path).name in ('LICENSE','NOTICE') or PurePosixPath(path).name.startswith('.') or path.startswith('.githooks/'):
   try:text=raw.decode('utf-8-sig')
   except UnicodeError:flag('non_utf8_text');return findings
  else:flag('unreviewed_file_type');return findings

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from app import player, vendorpath                     # noqa: E402
-from app.config import CONFIG                          # noqa: E402
+from app.config import DATA_DIR, CONFIG                          # noqa: E402
 from app.voice import VoiceEngine                      # noqa: E402
 
 SENTENCE = "诶你回来啦，我等你好久了。今天过得怎么样呀？"
@@ -96,7 +96,7 @@ def main() -> int:
 
     # ------ 第 3 步：写文件 ------
     line("3. 音频文件检查")
-    outdir = ROOT / "data" / "diag"
+    outdir = DATA_DIR / "diag"
     outdir.mkdir(parents=True, exist_ok=True)
     written = {}
     for name, result in usable.items():

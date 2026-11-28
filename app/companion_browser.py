@@ -7,6 +7,7 @@ from urllib.parse import quote,urlparse
 from . import web_safety
 
 ROOT=Path(__file__).resolve().parent.parent
+from .runtime_paths import PATHS
 sys.path.insert(0,str(ROOT/'tools/computer-runtime'))
 _LOCK=threading.RLock();_PORT=None;_PAGE=None;_PROXY_PORT=None
 SITES=web_safety.SITES
@@ -15,7 +16,7 @@ _GUARD=None
 
 def guard_status():
     try:
-        data=json.loads((ROOT/'data/computer-browser-safe-v2/guard.json').read_text(encoding='utf-8'))
+        data=json.loads((PATHS.data/'computer-browser-safe-v2/guard.json').read_text(encoding='utf-8'))
         data['active']=bool(data.get('ready') and data.get('owner')==os.getpid() and time.time()-data.get('heartbeat',0)<8 and (_GUARD is None or _GUARD.poll() is None))
         return data
     except (OSError,ValueError):return {'active':False}
@@ -28,7 +29,7 @@ def _protect():
     if state.get('ready') and state.get('owner')!=os.getpid():
         from .browser_guard import alive
         if alive(state.get('owner',0)):raise RuntimeError('另一个可乐进程正在保护网页窗口，请稍后重试')
-    state_path=ROOT/'data/computer-browser-safe-v2/guard.json'
+    state_path=PATHS.data/'computer-browser-safe-v2/guard.json'
     if not _PROXY_PORT:raise RuntimeError('专用窗口缺少安全网络出口，本次不会打开网页')
     _GUARD=subprocess.Popen([sys.executable,'-m','app.browser_guard',str(_PORT),_PAGE,str(os.getpid()),str(state_path),str(_PROXY_PORT)],cwd=Path(__file__).resolve().parent.parent,
         creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -58,7 +59,7 @@ def ensure():
                            Path(os.environ.get('PROGRAMFILES',r'C:\Program Files'))/'Microsoft/Edge/Application/msedge.exe'] if p.is_file()),None)
     if edge is None:raise RuntimeError('没有找到可乐网页窗口需要的 Edge')
     # 固定专用用户目录，与用户自己的浏览器登录/标签页隔离；端口不对外暴露。
-    profile=ROOT/'data/computer-browser-safe-v2';profile.mkdir(parents=True,exist_ok=True)
+    profile=PATHS.data/'computer-browser-safe-v2';profile.mkdir(parents=True,exist_ok=True)
     saved=profile/'endpoint.json'
     if saved.exists():
         try:
